@@ -77,13 +77,12 @@ def _unique(items):
 
 
 def _parse_time(text):
+    """Return a timezone-aware datetime, or None if missing/invalid/timezone-naive."""
     try:
         value = datetime.fromisoformat(str(text).replace("Z", "+00:00"))
-        if value.tzinfo is None:
-            value = value.replace(tzinfo=timezone.utc)
-        return value
     except (ValueError, TypeError):
         return None
+    return value if value.tzinfo is not None else None
 
 
 def risk_level(score):

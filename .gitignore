@@ -43,6 +43,5 @@ venv/
 __pycache__/
 
 # Local SIEM runtime telemetry
-python-siem/data/
-# Local SIEM runtime telemetry
-python-siem/data/
+python-siem/data/*
+!python-siem/data/cowrie.json

@@ -139,6 +139,15 @@ class Ingestor(threading.Thread):
                 conn.execute(
                     "INSERT OR IGNORE INTO raw_events VALUES (?,?,?,?,?)",
                     (event_id, session, event.get("timestamp"), event.get("eventid"), json.dumps(event)))
+                if correlation._parse_time(event.get("timestamp")) is None:
+                    # The event itself is retained unchanged; the marker makes the
+                    # problem visible without aborting the batch.
+                    marker_id = hashlib.sha256(f"{event_id}|invalid_timestamp".encode()).hexdigest()
+                    conn.execute("INSERT OR IGNORE INTO raw_events VALUES (?,?,?,?,?)",
+                                 (marker_id, None, None, "error.invalid_timestamp",
+                                  json.dumps({"error": "Missing, invalid, or timezone-naive timestamp",
+                                              "source_event_id": event_id})))
+                    self.stats["errors"] += 1
                 if session:
                     ts = event.get("timestamp")
                     closed = 1 if event.get("eventid") == "cowrie.session.closed" else 0

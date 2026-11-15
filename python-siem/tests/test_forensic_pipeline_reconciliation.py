@@ -66,7 +66,7 @@ def test_source_to_database_event_count_and_payload_reconciliation(pipeline):
     assert session["is_closed"] == 1
 
 
-def test_missing_and_invalid_timestamps_are_retained_but_not_validated(pipeline):
+def test_missing_and_invalid_timestamps_are_retained_and_flagged(pipeline):
     ingestor, source = pipeline
     rows = [
         event("cowrie.session.connect"),
@@ -78,14 +78,40 @@ def test_missing_and_invalid_timestamps_are_retained_but_not_validated(pipeline)
     ingestor.poll()
     stored = stored_rows()
 
-    assert len(stored) == 3
-    assert [row["timestamp"] for row in stored] == [
+    originals = [row for row in stored if not row["eventid"].startswith("error.")]
+    markers = [row for row in stored if row["eventid"] == "error.invalid_timestamp"]
+    assert [row["timestamp"] for row in originals] == [
         "2026-10-20T10:00:00Z", None, "not-a-timestamp"
     ]
-    # This is an observed limitation: ingestion stores these timestamp values
-    # without rejecting or annotating their invalidity.
-    assert all(row["eventid"] != "error.malformed" for row in stored)
+    expected_invalid_ids = {
+        row["id"] for row in originals
+        if row["timestamp"] is None or row["timestamp"] == "not-a-timestamp"
+    }
+    marker_sources = {
+        json.loads(row["payload"])["source_event_id"]
+        for row in markers
+    }
 
+    assert len(markers) == 2
+    assert marker_sources == expected_invalid_ids
+    assert ingestor.stats["errors"] == 2
+
+
+def test_timezone_naive_timestamp_does_not_abort_the_batch(pipeline):
+    ingestor, source = pipeline
+    rows = [
+        event("cowrie.session.connect", "2026-10-20T10:00:00Z"),
+        event("cowrie.session.closed", "2026-10-20T10:00:05"),
+    ]
+    source.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+
+    ingestor.poll()
+    stored = stored_rows()
+
+    assert len([row for row in stored if not row["eventid"].startswith("error.")]) == 2
+    assert any(row["eventid"] == "error.invalid_timestamp" for row in stored)
+    with db.connect() as conn:
+        assert conn.execute("SELECT last_offset FROM checkpoints").fetchone()["last_offset"] == source.stat().st_size
 
 def test_duplicate_event_content_at_different_offsets_is_stored_twice(pipeline):
     ingestor, source = pipeline
