@@ -102,7 +102,9 @@ class DockerExecutor:
         if command == "history":
             return self._handle_history()
 
-        if command == "ls" or command.startswith("ls "):
+        if (command == "ls" or command.startswith("ls ")) and not any(
+            op in command for op in ("&&", "||", ";", "|", "$(", "`")
+        ):
             return self._handle_ls(command)
 
         self.history.append(command)
