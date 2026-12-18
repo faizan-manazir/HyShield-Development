@@ -8,6 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from docker_executor import DockerExecutor
 from sanitizer import sanitize_output
 from ai_refiner import refine_output
+from system_profile import handle_system_command
 
 HOST = "127.0.0.1"
 PORT = 5050
@@ -47,14 +48,19 @@ def handle_client(conn, addr):
             if command:
                 print(f"[*] [{addr}] WIDTH: {terminal_width} CMD: {command}")
 
-                raw_output = executor.execute(command)
-                clean_output = sanitize_output(raw_output)
+                profile_output = handle_system_command(command)
 
-                # Only refine if output is non-empty to save time
-                if clean_output.strip():
-                    final_output = refine_output(command, clean_output)
+                if profile_output is not None:
+                    final_output = profile_output
+                    print("[+] Served deterministic system profile")
                 else:
-                    final_output = clean_output
+                    raw_output = executor.execute(command)
+                    clean_output = sanitize_output(raw_output)
+
+                    if clean_output.strip():
+                        final_output = refine_output(command, clean_output)
+                    else:
+                        final_output = clean_output
 
                 if final_output and not final_output.endswith("\n"):
                     final_output += "\n"
