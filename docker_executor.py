@@ -118,7 +118,7 @@ class DockerExecutor:
         )
 
         result = subprocess.run(
-            ["sudo", "-n", DOCKER_BIN, "exec", "-i", CONTAINER,
+            ["sudo", "-n", DOCKER_BIN, "exec", "-it", CONTAINER,
              "bash", "-c", full_cmd],
             capture_output=True,
             text=True,
