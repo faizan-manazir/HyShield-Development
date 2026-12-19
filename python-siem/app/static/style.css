@@ -1109,3 +1109,250 @@ body[data-density="compact"] .pad { padding:18px; }
 .settings-footnote b { color:var(--text); }
 @media (max-width:850px) { .settings-two-col,.appearance-row { grid-template-columns:1fr; gap:14px; } .settings-section-head { align-items:flex-start; flex-direction:column; } }
 @media (max-width:560px) { .settings-jump { display:grid; grid-template-columns:1fr; } .theme-options { grid-template-columns:repeat(3,minmax(0,1fr)); } .theme-choice { padding:6px; } .theme-choice small { font-size:9px; } .settings-actions { align-items:flex-start; flex-direction:column; } }
+
+/* Light theme: complete dashboard and investigation workspace overrides */
+body[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f1f5f9;
+  --panel: #ffffff;
+  --panel2: #e8eef5;
+  --line: rgba(15,23,42,.12);
+  --text: #172033;
+  --muted: #475569;
+  --dim: #64748b;
+  --border: #dbe3ed;
+}
+
+body[data-theme="light"] main,
+body[data-theme="light"] .wrap { color: #172033; }
+
+body[data-theme="light"] h1,
+body[data-theme="light"] h2,
+body[data-theme="light"] h3,
+body[data-theme="light"] .stat .num,
+body[data-theme="light"] .kpi-number,
+body[data-theme="light"] .overview-source-ip a,
+body[data-theme="light"] .overview-priority-title {
+  color: #172033;
+}
+
+body[data-theme="light"] .sub,
+body[data-theme="light"] .muted,
+body[data-theme="light"] .small-note,
+body[data-theme="light"] .stat .label,
+body[data-theme="light"] .kpi-label,
+body[data-theme="light"] .kpi-tag,
+body[data-theme="light"] .kpi-foot,
+body[data-theme="light"] .overview-card-heading p,
+body[data-theme="light"] .overview-country-row,
+body[data-theme="light"] .overview-priority-meta,
+body[data-theme="light"] .priority-copy p,
+body[data-theme="light"] .overview-empty,
+body[data-theme="light"] .overview-map-legend,
+body[data-theme="light"] .overview-bottom-row {
+  color: #475569;
+}
+
+body[data-theme="light"] .card,
+body[data-theme="light"] .overview-kpi,
+body[data-theme="light"] .overview-main-grid > .card,
+body[data-theme="light"] .overview-side-stack > .card,
+body[data-theme="light"] .overview-bottom-panel {
+  background: #ffffff;
+  border-color: #dbe3ed;
+  box-shadow: 0 4px 18px rgba(15,23,42,.06);
+}
+
+body[data-theme="light"] .card-head,
+body[data-theme="light"] th {
+  background: #f1f5f9;
+  border-color: #dbe3ed;
+  color: #334155;
+}
+
+body[data-theme="light"] td,
+body[data-theme="light"] .row,
+body[data-theme="light"] .overview-distribution-legend,
+body[data-theme="light"] .overview-distribution-legend b,
+body[data-theme="light"] .overview-status-list span,
+body[data-theme="light"] .overview-bottom-row {
+  color: #334155;
+}
+
+body[data-theme="light"] tr:hover td,
+body[data-theme="light"] [data-geo-row="true"]:hover,
+body[data-theme="light"] [data-geo-row="true"].is-selected {
+  background: rgba(15,23,42,.045);
+}
+
+body[data-theme="light"] input,
+body[data-theme="light"] select,
+body[data-theme="light"] textarea,
+body[data-theme="light"] .geo-filter-label select {
+  background: #ffffff;
+  color: #172033;
+  border-color: #cbd5e1;
+}
+
+body[data-theme="light"] input::placeholder,
+body[data-theme="light"] textarea::placeholder {
+  color: #64748b;
+}
+
+body[data-theme="light"] .btn,
+body[data-theme="light"] .pill {
+  background: #f8fafc;
+  color: #334155;
+  border-color: #cbd5e1;
+}
+
+body[data-theme="light"] .btn.primary {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+body[data-theme="light"] .overview-priority-item {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+body[data-theme="light"] .overview-priority-item:hover {
+  background: #eff6ff;
+}
+
+body[data-theme="light"] .overview-priority-item > .dot,
+body[data-theme="light"] .overview-status-list > div,
+body[data-theme="light"] .overview-bottom-row,
+body[data-theme="light"] .overview-source-item {
+  border-color: #e2e8f0;
+}
+
+body[data-theme="light"] .overview-severity {
+  color: #475569;
+}
+
+body[data-theme="light"] .overview-severity.critical,
+body[data-theme="light"] .overview-severity.high {
+  color: #be123c;
+}
+
+body[data-theme="light"] .overview-severity.medium {
+  color: #92400e;
+}
+
+body[data-theme="light"] .overview-severity.low,
+body[data-theme="light"] .overview-severity.info,
+body[data-theme="light"] .overview-severity.informational {
+  color: #1d4ed8;
+}
+
+body[data-theme="light"] .geo-search,
+body[data-theme="light"] .geo-detail,
+body[data-theme="light"] .geo-detail-grid div,
+body[data-theme="light"] .geo-score-track {
+  background: #f8fafc;
+  color: #334155;
+  border-color: #dbe3ed;
+}
+
+body[data-theme="light"] .geo-detail-ip,
+body[data-theme="light"] .geo-score-row strong,
+body[data-theme="light"] .geo-detail-grid strong,
+body[data-theme="light"] .geo-detail-meta strong {
+  color: #172033;
+}
+
+body[data-theme="light"] .geo-detail-grid span,
+body[data-theme="light"] .geo-detail-meta span,
+body[data-theme="light"] .geo-detail-note,
+body[data-theme="light"] .geo-map-hint {
+  color: #64748b;
+}
+
+body[data-theme="light"] #geo-map-container,
+body[data-theme="light"] .overview-map-visual {
+  background: #eaf1f8;
+  border-color: #dbe3ed;
+}
+
+body[data-theme="light"] .worldmap .land,
+body[data-theme="light"] .overview-map-visual .worldmap .land {
+  fill: #cbd5e1;
+  stroke: #94a3b8;
+}
+
+body[data-theme="light"] .overview-map-visual .worldmap .map-label {
+  stroke: #eaf1f8;
+}
+
+body[data-theme="light"] .tactic .th {
+  background: #e8eef5;
+  color: #334155;
+}
+
+body[data-theme="light"] .tactic .tb,
+body[data-theme="light"] .tech,
+body[data-theme="light"] .dims div,
+body[data-theme="light"] .kv {
+  background: #f8fafc;
+  color: #334155;
+  border-color: #dbe3ed;
+}
+
+body[data-theme="light"] .tech,
+body[data-theme="light"] .tech.hit,
+body[data-theme="light"] .why li,
+body[data-theme="light"] .check,
+body[data-theme="light"] .rawconf {
+  color: #334155;
+}
+
+body[data-theme="light"] .user-identity,
+body[data-theme="light"] .role-context {
+  background: #f1f5f9;
+  border-color: #dbe3ed;
+}
+
+body[data-theme="light"] .user-identity-name,
+body[data-theme="light"] .role-context-heading strong {
+  color: #172033;
+}
+
+body[data-theme="light"] .role-context-copy p,
+body[data-theme="light"] .role-context-tag,
+body[data-theme="light"] .role-context-links a,
+body[data-theme="light"] .role-context-icon {
+  color: #475569;
+}
+
+body[data-theme="light"] .topbar {
+  background: rgba(255,255,255,.94);
+  border-color: #dbe3ed;
+}
+
+body[data-theme="light"] .topbar-current,
+body[data-theme="light"] .topbar-search,
+body[data-theme="light"] .workspace-pill {
+  color: #334155;
+}
+
+body[data-theme="light"] .app-footer,
+body[data-theme="light"] .footer-sep {
+  color: #64748b;
+}
+
+body[data-theme="light"] .danger-zone {
+  background: #fff1f2;
+  border-color: rgba(225,29,72,.2);
+}
+
+body[data-theme="light"] .ok-banner {
+  color: #047857;
+  background: #ecfdf5;
+}
+
+body[data-theme="light"] .settings-note {
+  background: #f8fafc;
+  color: #334155;
+}

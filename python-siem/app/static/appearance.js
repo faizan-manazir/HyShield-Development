@@ -3,7 +3,7 @@
   const KEY = 'hyshield.appearance.v1';
   const defaults = { theme: 'dark', accent: 'cyan', density: 'comfortable' };
   const valid = {
-    theme: ['dark', 'light', 'system'],
+    theme: ['dark'],
     accent: ['cyan', 'blue', 'violet', 'green'],
     density: ['comfortable', 'compact']
   };
@@ -15,10 +15,9 @@
     }
   } catch (_) { /* Private browsing/storage restrictions fall back to defaults. */ }
 
-  const systemDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  
   function apply() {
-    const resolved = prefs.theme === 'system' ? (systemDark && systemDark.matches ? 'dark' : 'light') : prefs.theme;
-    document.body.dataset.theme = resolved;
+    document.body.dataset.theme = 'dark';
     document.body.dataset.accent = prefs.accent;
     document.body.dataset.density = prefs.density;
     document.querySelectorAll('[data-theme-choice]').forEach((button) => {
@@ -55,8 +54,5 @@
       persist('Appearance reset to defaults.');
     }
   });
-  if (systemDark && systemDark.addEventListener) {
-    systemDark.addEventListener('change', () => { if (prefs.theme === 'system') apply(); });
-  }
   apply();
 })();
