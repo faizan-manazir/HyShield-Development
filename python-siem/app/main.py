@@ -150,7 +150,7 @@ async def safety(request: Request, call_next):
             return PlainTextResponse("Cross-origin request blocked", status_code=403)
 
     path = request.url.path
-    exempt = path.startswith("/static/") or path in ("/login", "/setup", "/logout", "/api/health")
+    exempt = path.startswith("/static/") or path in ("/", "/login", "/setup", "/logout", "/api/health")
     request.state.user = None
     if not exempt:
         if auth.user_count() == 0:
@@ -188,7 +188,7 @@ def login_page(request: Request, error: str = ""):
     if auth.user_count() == 0:
         return RedirectResponse("/setup", status_code=303)
     if auth.read_session(request.cookies.get(auth.COOKIE_NAME, "")):
-        return RedirectResponse("/", status_code=303)
+        return RedirectResponse("/dashboard", status_code=303)
     return render(request, "login.html", "login", error=error)
 
 
@@ -207,7 +207,7 @@ async def login_submit(request: Request):
             return PlainTextResponse("Too many failed sign-in attempts. Wait 15 minutes before trying again.", status_code=429)
         return render(request, "login.html", "login", error="Invalid username or password.")
     _clear_login_failures(client_ip)
-    response = RedirectResponse("/", status_code=303)
+    response = RedirectResponse("/dashboard", status_code=303)
     response.set_cookie(auth.COOKIE_NAME, auth.make_session(user), httponly=True,
                         secure=_cookie_secure(request), samesite="strict",
                         max_age=auth.SESSION_SECONDS, path="/")
@@ -235,7 +235,7 @@ async def setup_submit(request: Request):
         return render(request, "setup.html", "setup", error=str(exc))
     except Exception:
         return render(request, "setup.html", "setup", error="Could not create the initial account. The username may already exist.")
-    response = RedirectResponse("/", status_code=303)
+    response = RedirectResponse("/dashboard", status_code=303)
     response.set_cookie(auth.COOKIE_NAME, auth.make_session(user), httponly=True,
                         secure=_cookie_secure(request), samesite="strict",
                         max_age=auth.SESSION_SECONDS, path="/")
@@ -295,7 +295,7 @@ async def update_user_page(user_id: int, request: Request):
     # no longer matches the database. Issue a fresh session for the updated
     # account and send them to the dashboard, where the new role permissions apply.
     if int(actor.get("id", -1)) == int(user_id):
-        response = RedirectResponse("/", status_code=303)
+        response = RedirectResponse("/dashboard", status_code=303)
         response.set_cookie(auth.COOKIE_NAME, auth.make_session(persisted), httponly=True,
                             secure=_cookie_secure(request), samesite="strict",
                             max_age=auth.SESSION_SECONDS, path="/")
@@ -349,6 +349,11 @@ async def api_create_user(request: Request):
 
 # ===================================================================== PAGES
 @app.get("/")
+def public_home_page(request: Request):
+    return render(request, "home.html", "home")
+
+
+@app.get("/dashboard")
 def overview_page(request: Request):
     data = queries.overview()
     geo_data = queries.geo_overview()
