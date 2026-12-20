@@ -1,6 +1,6 @@
 # HyShield Python SIEM — Project Documentation
 
-This document covers the **Python SIEM in `python-siem/` only**. It describes the SIEM's architecture, installation, configuration, authentication, event ingestion, investigations, API, testing, and operational limitations. The parent HyShield SSH honeypot, Cowrie bridge, and Docker command-execution pipeline are separate components and are outside this document's scope.
+This document covers the **Python SIEM in `python-siem/`**: its architecture, installation, configuration, authentication, event ingestion, investigations, API, testing, and operational limitations. It is one part of the wider HyShield platform. For the parent Cowrie honeypot, local bridge, Docker command-execution pipeline and production environment, see the [main project README](../../README.md), [Azure deployment guide](../../docs/DEPLOYMENT.md), and [operations guide](../../docs/OPERATIONS.md).
 
 > **Implementation is the source of truth.** Routes, schemas, settings, and behavior can change as the code evolves. Verify details against the current files and the running OpenAPI page at `/docs`.
 
