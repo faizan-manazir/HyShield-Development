@@ -3,131 +3,201 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080f1c">
-  <meta name="description" content="HyShield pairs a Cowrie SSH honeypot with a Python SIEM for investigating connections, sign-in attempts, and commands.">
-  <title>HyShield — SSH Honeypot &amp; SIEM</title>
+  <meta name="theme-color" content="#08101b">
+  <meta name="description" content="HyShield is a hybrid AI-driven SSH honeypot and security telemetry platform built for defensive research and digital forensic analysis.">
+  <title>HyShield — Defensive Security Research Platform</title>
   <link rel="icon" type="image/png" sizes="32x32" href="/static/hyshield-favicon.png">
-  <link rel="stylesheet" href="/static/home.css?v=3">
+  <link rel="stylesheet" href="/static/home.css?v=4">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
-    <div class="shell-width header-inner">
-      <a class="brand" href="/" aria-label="HyShield home">
-        <img src="/static/hyshield-mark.png" width="46" height="46" alt="">
-        <span>Hy<span>Shield</span></span>
-      </a>
-      <nav class="site-nav" aria-label="Main navigation">
-        <a href="#workflow">Workflow</a>
-        <a href="#workspace">SIEM workspace</a>
-        <a href="https://github.com/faizan-manazir/HyShield-Development">Source <span aria-hidden="true">↗</span></a>
-      </nav>
-      <a class="sign-in" href="/login">SIEM sign in <span aria-hidden="true">↗</span></a>
-    </div>
+    <a class="brand" href="/" aria-label="HyShield home">
+      <img class="brand-mark" src="/static/hyshield-mark.png" width="44" height="44" alt="">
+      <span class="brand-name">Hy<span>Shield</span></span>
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="#platform">Platform</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#technology">Technology</a>
+      <a href="#research">Research</a>
+    </nav>
+    <a class="nav-cta" href="/login">SIEM sign in <span aria-hidden="true">↗</span></a>
   </header>
 
   <main id="main">
-    <section class="hero" aria-labelledby="hero-title">
-      <picture class="hero-art">
-        <img src="/static/hyshield-hero.webp" alt="" fetchpriority="high" width="1500" height="1000">
-      </picture>
-      <div class="shell-width hero-inner">
-        <div class="hero-copy">
-          <p class="eyebrow">HYBRID SSH HONEYPOT + SIEM</p>
-          <h1 id="hero-title">Inside an<br><em>SSH session.</em></h1>
-          <p class="intro">Follow connection attempts, decoy logins, and commands from a Cowrie honeypot into a dedicated investigation workspace.</p>
-          <div class="actions">
-            <a class="button primary" href="/login">Open SIEM <span aria-hidden="true">↗</span></a>
-            <a class="button secondary" href="#workflow">See the workflow <span aria-hidden="true">↓</span></a>
+    <section class="hero">
+      <div class="hero-grid"></div>
+      <div class="hero-content">
+        <div class="eyebrow">SSH HONEYPOT + PYTHON SIEM</div>
+        <h1>Understand the threat.<br><span>Study the behavior.</span></h1>
+        <p class="hero-copy">
+          Follow SSH connections, login attempts, and commands captured by a
+          Cowrie decoy. HyShield groups events by session so you can trace each
+          interaction in the SIEM.
+        </p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="/login">Access SIEM Dashboard <span>↗</span></a>
+          <a class="button button-secondary" href="#platform">Explore the platform <span>↓</span></a>
+        </div>
+      </div>
+      <div class="hero-visual" aria-label="Illustration of a monitored SSH honeypot session">
+        <div class="visual-top"><span>SSH SESSION</span><span class="sample-label">ILLUSTRATIVE</span></div>
+        <div class="terminal">
+          <div class="terminal-head"><b>cowrie / example session</b></div>
+          <div class="terminal-body">
+
+            <p><span class="prompt">root@web-prod-01:~#</span> whoami</p>
+            <p class="terminal-output">root</p>
+            <p><span class="prompt">root@web-prod-01:~#</span> pwd</p>
+            <p class="terminal-output">/root</p>
+            <p><span class="prompt">root@web-prod-01:~#</span> <span class="cursor"></span></p>
           </div>
         </div>
-        <div class="tech-strip" aria-label="Platform components">
-          <div><b>Cowrie</b><span>SSH interaction capture</span></div>
-          <div><b>Docker</b><span>Decoy execution</span></div>
-          <div><b>Python SIEM</b><span>Session investigation</span></div>
+        <div class="visual-footer">
+          <code>cowrie.command.input</code>
+          <span>Session event → SIEM</span>
         </div>
       </div>
     </section>
 
-    <section class="workflow" id="workflow" aria-labelledby="workflow-title">
-      <div class="shell-width">
-        <div class="section-intro">
-          <h2 id="workflow-title">Follow the<br>session ID.</h2>
-          <p>The session ID links each Cowrie record to the corresponding timeline. Start with a connection, then follow the authentication and command events that belong to it.</p>
+    <section class="intro section" id="platform">
+      <div class="section-kicker">THE PLATFORM</div>
+      <div class="intro-grid">
+        <h2>Observe interactions.<br><span>Turn activity into insight.</span></h2>
+        <div>
+          <p class="section-copy">
+            HyShield brings together a Cowrie-based SSH/Telnet honeypot and a
+            custom monitoring interface. It is designed to capture interaction
+            data in a controlled environment and make that activity easier to
+            inspect, understand, and investigate.
+          </p>
+          <p class="section-copy">
+            Its Docker-backed command executor provides a separate environment
+            for handling honeypot commands, while the telemetry pipeline feeds
+            events into the SIEM dashboard.
+          </p>
         </div>
-        <div class="workflow-grid">
-          <div class="steps">
-            <article>
-              <span class="step-icon" aria-hidden="true">01</span>
-              <div><h3>Capture the connection</h3><p>Cowrie records SSH attempts, decoy authentication, and input as structured JSON.</p></div>
-            </article>
-            <article>
-              <span class="step-icon" aria-hidden="true">02</span>
-              <div><h3>Handle supported commands</h3><p>The Docker-backed executor provides a separate command environment for the decoy.</p></div>
-            </article>
-            <article>
-              <span class="step-icon" aria-hidden="true">03</span>
-              <div><h3>Group the events</h3><p>The Python SIEM indexes the records and brings events from the same session together.</p></div>
-            </article>
-          </div>
+      </div>
+      <div class="feature-grid">
+        <article class="feature-card">
+          <div class="feature-icon">⌁</div>
+          <h3>SSH Honeypot</h3>
+          <p>Cowrie-based SSH and Telnet interaction capture for observing activity directed at the honeypot.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon">▣</div>
+          <h3>Isolated Execution</h3>
+          <p>Docker-backed command execution provides a controlled environment for interactive sessions.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon">⌘</div>
+          <h3>Telemetry Analysis</h3>
+          <p>Structured Cowrie events are ingested for review through the Python SIEM application.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon">◈</div>
+          <h3>AI-Assisted Refinement</h3>
+          <p>An optional AI output-refinement layer supports selected command responses in the honeypot environment.</p>
+        </article>
+      </div>
+    </section>
 
-          <figure class="session-preview" aria-labelledby="preview-title">
-            <div class="preview-brand">
-              <img src="/static/hyshield-mark.png" width="40" height="40" alt="">
-              <div><figcaption id="preview-title">Session investigation</figcaption><p>Example telemetry</p></div>
-              <span class="preview-status">CLOSED</span>
-            </div>
-            <div class="preview-meta"><span>SESSION <b>demo-ssh-01</b></span><span>UTC</span></div>
-            <ol class="event-trace">
-              <li><span class="event-dot" aria-hidden="true"></span><div><strong>Connection opened</strong><code>cowrie.session.connect</code></div><time>07:16:09</time></li>
-              <li><span class="event-dot login" aria-hidden="true"></span><div><strong>Decoy login accepted</strong><code>cowrie.login.success</code></div><time>07:16:14</time></li>
-              <li><span class="event-dot command" aria-hidden="true"></span><div><strong>Command recorded</strong><code>cowrie.command.input</code></div><time>07:16:14</time></li>
-              <li><span class="event-dot closed" aria-hidden="true"></span><div><strong>Connection closed</strong><code>cowrie.session.closed</code></div><time>07:16:17</time></li>
-            </ol>
-          </figure>
+    <section class="architecture section" id="architecture">
+      <div class="section-kicker">SYSTEM ARCHITECTURE</div>
+      <div class="section-heading">
+        <h2>From interaction<br><span>to investigation.</span></h2>
+        <p>Cowrie records the interaction. The Docker decoy handles supported commands, and the SIEM groups the events by session.</p>
+      </div>
+      <div class="flow">
+        <article class="flow-card">
+          <span class="flow-index">01</span>
+          <div class="flow-symbol">⌁</div>
+          <h3>SSH / Telnet</h3>
+          <p>Incoming connections interact with the honeypot service.</p>
+        </article>
+        <div class="flow-arrow">→</div>
+        <article class="flow-card">
+          <span class="flow-index">02</span>
+          <div class="flow-symbol">⬡</div>
+          <h3>Cowrie</h3>
+          <p>Captures session activity and records structured telemetry.</p>
+        </article>
+        <div class="flow-arrow">→</div>
+        <article class="flow-card">
+          <span class="flow-index">03</span>
+          <div class="flow-symbol">▣</div>
+          <h3>Docker Executor</h3>
+          <p>Handles command execution inside the configured container.</p>
+        </article>
+        <div class="flow-arrow">→</div>
+        <article class="flow-card">
+          <span class="flow-index">04</span>
+          <div class="flow-symbol">◫</div>
+          <h3>Python SIEM</h3>
+          <p>Ingests telemetry and presents it for monitoring and analysis.</p>
+        </article>
+      </div>
+      <p class="architecture-note"><span>+</span> Optional AI-assisted output refinement is integrated into selected honeypot command responses.</p>
+    </section>
+
+    <section class="technology section" id="technology">
+      <div class="section-kicker">TECHNOLOGY</div>
+      <div class="technology-grid">
+        <div>
+          <h2>Technology stack</h2>
+          <p class="section-copy">The project combines established open-source components with custom integration and monitoring code.</p>
+        </div>
+        <div class="tech-list">
+          <div><span>HONEYPOT</span><b>Cowrie</b><small>SSH / Telnet interaction capture</small></div>
+          <div><span>EXECUTION</span><b>Docker</b><small>Container-backed command environment</small></div>
+          <div><span>BACKEND</span><b>Python · FastAPI</b><small>Application and telemetry interface</small></div>
+          <div><span>AI INTEGRATION</span><b>Groq SDK</b><small>Optional command-output refinement</small></div>
+          <div><span>FRONTEND</span><b>HTML · CSS · JavaScript</b><small>Browser-based SIEM interface</small></div>
         </div>
       </div>
     </section>
 
-    <section class="workspace" id="workspace" aria-labelledby="workspace-title">
-      <div class="shell-width">
-        <div class="section-intro">
-          <h2 id="workspace-title">The SIEM workspace.</h2>
-          <a class="source-link" href="https://github.com/faizan-manazir/HyShield-Development">Read the project source <span aria-hidden="true">↗</span></a>
-        </div>
-        <div class="workspace-grid">
-          <article>
-            <span class="workspace-type">Recent activity</span>
-            <h3>Live Activity</h3>
-            <p>Review recent Cowrie events and follow a session as captured records arrive.</p>
-            <code>event type · time · session</code>
-          </article>
-          <article>
-            <span class="workspace-type">Search</span>
-            <h3>Event Explorer</h3>
-            <p>Narrow the event stream by session ID, source IP, or event category.</p>
-            <code>source IP · category · ID</code>
-          </article>
-          <article>
-            <span class="workspace-type">Triage</span>
-            <h3>Session Investigation</h3>
-            <p>Read the timeline, captured commands, and the signals behind a session’s risk level.</p>
-            <code>timeline · commands · risk</code>
-          </article>
+    <section class="research section" id="research">
+      <div class="research-panel">
+        <div class="section-kicker">RESEARCH &amp; DEVELOPMENT</div>
+        <div class="research-grid">
+          <div>
+            <h2>Security research</h2>
+            <p class="section-copy">
+              HyShield is an academic and technical research project exploring
+              SSH honeypot behavior, telemetry collection, and the use of
+              structured event data in digital forensic investigation.
+            </p>
+          </div>
+          <div class="research-aside">
+            <span class="research-label">PROJECT FOCUS</span>
+            <b>Hybrid AI-Driven SSH Honeypot Framework with Dockerized Command Execution</b>
+            <span class="research-divider"></span>
+            <a href="https://github.com/faizan-manazir/HyShield-Development" target="_blank" rel="noopener noreferrer">VIEW PROJECT ON GITHUB <span>↗</span></a>
+          </div>
         </div>
       </div>
+    </section>
+
+    <section class="access section">
+      <div class="access-content">
+        <div class="section-kicker">SIEM ACCESS</div>
+        <h2>SIEM workspace</h2>
+        <p>Authorized users can sign in to access the HyShield monitoring and investigation workspace.</p>
+        <a class="button button-primary" href="/login">Open SIEM Dashboard <span>↗</span></a>
+      </div>
+      <img class="access-mark" src="/static/hyshield-mark.png" width="260" height="260" alt="" loading="lazy">
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="shell-width footer-inner">
-      <a class="brand" href="/" aria-label="HyShield home">
-        <img src="/static/hyshield-mark.png" width="34" height="34" alt="">
-        <span>Hy<span>Shield</span></span>
-      </a>
-      <p>SSH honeypot research project</p>
-      <a href="/login">SIEM sign in <span aria-hidden="true">↗</span></a>
-    </div>
+    <a class="brand footer-brand" href="/">
+      <img class="brand-mark" src="/static/hyshield-mark.png" width="44" height="44" alt="">
+      <span class="brand-name">Hy<span>Shield</span></span>
+    </a>
+    <p>Research-driven honeypot telemetry and security analysis.</p>
+    <span class="footer-copy">© HYSHIELD · DEFENSIVE RESEARCH</span>
   </footer>
 </body>
 </html>
