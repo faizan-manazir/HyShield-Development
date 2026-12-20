@@ -103,7 +103,7 @@ Expected behavior: HTTP requests redirect (301) to HTTPS; HTTPS GET requests ret
 Check local dashboard response:
 
 ```bash
-curl -sS -o /dev/null -w 'Dashboard upstream HTTP %{http_code}\n' http://127.0.0.1:8000/
+curl -sS -o /dev/null -w 'Dashboard upstream HTTP %{http_code}\n' http://127.0.0.1:8000/dashboard
 ```
 
 A protected page may redirect to login or setup depending on account state. A response code alone does not prove that authentication and role enforcement work; test those in a browser as well.
