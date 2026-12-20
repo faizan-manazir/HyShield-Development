@@ -3,23 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#08101d">
-  <meta name="description" content="HyShield pairs a Cowrie SSH honeypot with a Python SIEM for reviewing connections, sign-in attempts, and commands.">
+  <meta name="theme-color" content="#080f1c">
+  <meta name="description" content="HyShield pairs a Cowrie SSH honeypot with a Python SIEM for investigating connections, sign-in attempts, and commands.">
   <title>HyShield — SSH Honeypot &amp; SIEM</title>
   <link rel="icon" type="image/png" sizes="32x32" href="/static/hyshield-favicon.png">
-  <link rel="stylesheet" href="/static/home.css?v=2">
+  <link rel="stylesheet" href="/static/home.css?v=3">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="shell-width header-inner">
       <a class="brand" href="/" aria-label="HyShield home">
-        <img src="/static/hyshield-mark.png" width="42" height="42" alt="">
+        <img src="/static/hyshield-mark.png" width="46" height="46" alt="">
         <span>Hy<span>Shield</span></span>
       </a>
       <nav class="site-nav" aria-label="Main navigation">
-        <a href="#platform">How it works</a>
-        <a href="https://github.com/faizan-manazir/HyShield-Development">GitHub</a>
+        <a href="#workflow">Workflow</a>
+        <a href="#workspace">SIEM workspace</a>
+        <a href="https://github.com/faizan-manazir/HyShield-Development">Source <span aria-hidden="true">↗</span></a>
       </nav>
       <a class="sign-in" href="/login">SIEM sign in <span aria-hidden="true">↗</span></a>
     </div>
@@ -27,78 +28,93 @@
 
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
+      <picture class="hero-art">
+        <img src="/static/hyshield-hero.webp" alt="" fetchpriority="high" width="1500" height="1000">
+      </picture>
       <div class="shell-width hero-inner">
         <div class="hero-copy">
-          <p class="eyebrow"><span aria-hidden="true"></span> SSH HONEYPOT + SIEM</p>
-          <h1 id="hero-title">SSH activity,<br><em>in plain sight.</em></h1>
-          <p class="intro">Review connection attempts, logins, and commands captured by a Cowrie decoy. HyShield brings the events from each SSH session together in one place.</p>
-          <div class="hero-actions">
-            <a class="button button-primary" href="/login">Open SIEM <span aria-hidden="true">↗</span></a>
-            <a class="button button-text" href="#platform">How it works <span aria-hidden="true">↓</span></a>
+          <p class="eyebrow">HYBRID SSH HONEYPOT + SIEM</p>
+          <h1 id="hero-title">Inside an<br><em>SSH session.</em></h1>
+          <p class="intro">Follow connection attempts, decoy logins, and commands from a Cowrie honeypot into a dedicated investigation workspace.</p>
+          <div class="actions">
+            <a class="button primary" href="/login">Open SIEM <span aria-hidden="true">↗</span></a>
+            <a class="button secondary" href="#workflow">See the workflow <span aria-hidden="true">↓</span></a>
           </div>
         </div>
-
-        <figure class="session-preview" aria-labelledby="preview-title">
-          <div class="preview-brand">
-            <img src="/static/hyshield-mark.png" width="58" height="58" alt="">
-            <div>
-              <figcaption id="preview-title">SSH session timeline</figcaption>
-              <p>Example Cowrie telemetry</p>
-            </div>
-            <span class="preview-status">CLOSED</span>
-          </div>
-          <div class="preview-meta"><span>SESSION <b>demo-ssh-01</b></span><span>TIME (UTC)</span></div>
-          <ol class="event-trace">
-            <li>
-              <span class="event-dot connect" aria-hidden="true"></span>
-              <div><strong>Connection opened</strong><code>cowrie.session.connect</code></div>
-              <time>07:16:09</time>
-            </li>
-            <li>
-              <span class="event-dot login" aria-hidden="true"></span>
-              <div><strong>Decoy login accepted</strong><code>cowrie.login.success</code></div>
-              <time>07:16:14</time>
-            </li>
-            <li>
-              <span class="event-dot command" aria-hidden="true"></span>
-              <div><strong>Command recorded</strong><code>cowrie.command.input</code></div>
-              <time>07:16:14</time>
-            </li>
-            <li>
-              <span class="event-dot closed" aria-hidden="true"></span>
-              <div><strong>Connection closed</strong><code>cowrie.session.closed</code></div>
-              <time>07:16:17</time>
-            </li>
-          </ol>
-          <div class="preview-footer"><span>COWRIE <b aria-hidden="true">→</b> HYSHIELD SIEM</span></div>
-        </figure>
+        <div class="tech-strip" aria-label="Platform components">
+          <div><b>Cowrie</b><span>SSH interaction capture</span></div>
+          <div><b>Docker</b><span>Decoy execution</span></div>
+          <div><b>Python SIEM</b><span>Session investigation</span></div>
+        </div>
       </div>
     </section>
 
-    <section class="platform" id="platform" aria-labelledby="platform-title">
+    <section class="workflow" id="workflow" aria-labelledby="workflow-title">
       <div class="shell-width">
         <div class="section-intro">
-          <h2 id="platform-title">From connection<br>to investigation.</h2>
-          <p>HyShield connects an interactive decoy to a searchable session record. Follow an SSH interaction from its first connection through the commands Cowrie captured.</p>
+          <h2 id="workflow-title">Follow the<br>session ID.</h2>
+          <p>The session ID links each Cowrie record to the corresponding timeline. Start with a connection, then follow the authentication and command events that belong to it.</p>
         </div>
-        <div class="steps">
+        <div class="workflow-grid">
+          <div class="steps">
+            <article>
+              <span class="step-icon" aria-hidden="true">01</span>
+              <div><h3>Capture the connection</h3><p>Cowrie records SSH attempts, decoy authentication, and input as structured JSON.</p></div>
+            </article>
+            <article>
+              <span class="step-icon" aria-hidden="true">02</span>
+              <div><h3>Handle supported commands</h3><p>The Docker-backed executor provides a separate command environment for the decoy.</p></div>
+            </article>
+            <article>
+              <span class="step-icon" aria-hidden="true">03</span>
+              <div><h3>Group the events</h3><p>The Python SIEM indexes the records and brings events from the same session together.</p></div>
+            </article>
+          </div>
+
+          <figure class="session-preview" aria-labelledby="preview-title">
+            <div class="preview-brand">
+              <img src="/static/hyshield-mark.png" width="40" height="40" alt="">
+              <div><figcaption id="preview-title">Session investigation</figcaption><p>Example telemetry</p></div>
+              <span class="preview-status">CLOSED</span>
+            </div>
+            <div class="preview-meta"><span>SESSION <b>demo-ssh-01</b></span><span>UTC</span></div>
+            <ol class="event-trace">
+              <li><span class="event-dot" aria-hidden="true"></span><div><strong>Connection opened</strong><code>cowrie.session.connect</code></div><time>07:16:09</time></li>
+              <li><span class="event-dot login" aria-hidden="true"></span><div><strong>Decoy login accepted</strong><code>cowrie.login.success</code></div><time>07:16:14</time></li>
+              <li><span class="event-dot command" aria-hidden="true"></span><div><strong>Command recorded</strong><code>cowrie.command.input</code></div><time>07:16:14</time></li>
+              <li><span class="event-dot closed" aria-hidden="true"></span><div><strong>Connection closed</strong><code>cowrie.session.closed</code></div><time>07:16:17</time></li>
+            </ol>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="workspace" id="workspace" aria-labelledby="workspace-title">
+      <div class="shell-width">
+        <div class="section-intro">
+          <h2 id="workspace-title">The SIEM workspace.</h2>
+          <a class="source-link" href="https://github.com/faizan-manazir/HyShield-Development">Read the project source <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="workspace-grid">
           <article>
-            <span class="step-label">Cowrie</span>
-            <h3>Capture the session</h3>
-            <p>The honeypot records connection, authentication, and command events as structured JSON.</p>
+            <span class="workspace-type">Recent activity</span>
+            <h3>Live Activity</h3>
+            <p>Review recent Cowrie events and follow a session as captured records arrive.</p>
+            <code>event type · time · session</code>
           </article>
           <article>
-            <span class="step-label">Docker</span>
-            <h3>Handle decoy commands</h3>
-            <p>The Docker-backed executor handles supported interactions in a separate decoy environment.</p>
+            <span class="workspace-type">Search</span>
+            <h3>Event Explorer</h3>
+            <p>Narrow the event stream by session ID, source IP, or event category.</p>
+            <code>source IP · category · ID</code>
           </article>
           <article>
-            <span class="step-label">Python SIEM</span>
-            <h3>Review the timeline</h3>
-            <p>Filter events by session or source, review alerts, and open a timeline for the interaction.</p>
+            <span class="workspace-type">Triage</span>
+            <h3>Session Investigation</h3>
+            <p>Read the timeline, captured commands, and the signals behind a session’s risk level.</p>
+            <code>timeline · commands · risk</code>
           </article>
         </div>
-        <a class="source-link" href="https://github.com/faizan-manazir/HyShield-Development">Read the project source <span aria-hidden="true">↗</span></a>
       </div>
     </section>
   </main>
@@ -106,7 +122,7 @@
   <footer class="site-footer">
     <div class="shell-width footer-inner">
       <a class="brand" href="/" aria-label="HyShield home">
-        <img src="/static/hyshield-mark.png" width="32" height="32" alt="">
+        <img src="/static/hyshield-mark.png" width="34" height="34" alt="">
         <span>Hy<span>Shield</span></span>
       </a>
       <p>SSH honeypot research project</p>
