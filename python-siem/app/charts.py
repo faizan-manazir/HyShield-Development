@@ -161,14 +161,16 @@ def land_path(path):
 
 def world_map(land, nodes, honeypot):
     """Interactive SVG world map. Marker metadata is escaped and consumed by app.js."""
-    hx, hy = project(honeypot["lat"], honeypot["lng"])
+    has_sensor_location = honeypot["lat"] is not None and honeypot["lng"] is not None
     out = ['<svg viewBox="0 10 1000 410" class="chart worldmap interactive-worldmap" role="img" aria-label="Interactive threat origin map" tabindex="0">',
            f'<path d="{land}" class="land"/>', '<g class="map-arcs">']
-    for n in nodes:
-        x, y = project(n["lat"], n["lng"])
-        mx, my = (x + hx) / 2, min(y, hy) - abs(x - hx) * 0.18 - 12
-        color = RISK_COLORS.get(str(n.get("riskLevel", "LOW")).upper(), RISK_COLORS["LOW"])
-        out.append(f'<path d="M{x:.1f},{y:.1f} Q{mx:.1f},{my:.1f} {hx:.1f},{hy:.1f}" class="arc" stroke="{color}" data-ip="{escape(str(n.get("ip", "")), quote=True)}" data-risk="{escape(str(n.get("riskLevel", "LOW")), quote=True)}"/>')
+    if has_sensor_location:
+        hx, hy = project(honeypot["lat"], honeypot["lng"])
+        for n in nodes:
+            x, y = project(n["lat"], n["lng"])
+            mx, my = (x + hx) / 2, min(y, hy) - abs(x - hx) * 0.18 - 12
+            color = RISK_COLORS.get(str(n.get("riskLevel", "LOW")).upper(), RISK_COLORS["LOW"])
+            out.append(f'<path d="M{x:.1f},{y:.1f} Q{mx:.1f},{my:.1f} {hx:.1f},{hy:.1f}" class="arc" stroke="{color}" data-ip="{escape(str(n.get("ip", "")), quote=True)}" data-risk="{escape(str(n.get("riskLevel", "LOW")), quote=True)}"/>')
     out.append('</g><g class="map-nodes">')
     for n in nodes:
         x, y = project(n["lat"], n["lng"])
@@ -197,6 +199,8 @@ def world_map(land, nodes, honeypot):
             f'data-vpn="{str(n.get("isVpn", "")).lower()}" data-proxy="{str(n.get("isProxy", "")).lower()}" data-tor="{str(n.get("isTor", "")).lower()}" '
             f'></circle>')
     out.append('</g>')
-    out.append(f'<circle cx="{hx:.1f}" cy="{hy:.1f}" r="7" class="honeypot" data-x="{hx:.1f}" data-y="{hy:.1f}"></circle>')
-    out.append(f'<text x="{hx + 11:.1f}" y="{hy + 4:.1f}" class="map-label">{escape(honeypot["name"])}</text></svg>')
+    if has_sensor_location:
+        out.append(f'<circle cx="{hx:.1f}" cy="{hy:.1f}" r="7" class="honeypot" data-x="{hx:.1f}" data-y="{hy:.1f}"></circle>')
+        out.append(f'<text x="{hx + 11:.1f}" y="{hy + 4:.1f}" class="map-label">{escape(honeypot["name"])}</text>')
+    out.append('</svg>')
     return "".join(out)

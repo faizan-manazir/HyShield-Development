@@ -12,6 +12,7 @@ import time
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
+from ipaddress import ip_address
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -32,6 +33,25 @@ _LOGIN_WINDOW_SECONDS = 15 * 60
 _LOGIN_MAX_FAILURES = 8
 _login_failures = defaultdict(deque)
 _login_lock = threading.Lock()
+
+
+_LOOPBACK_PEERS = {"127.0.0.1", "::1"}
+
+
+def _login_client_ip(request):
+    peer = request.client.host if request.client else "unknown"
+    if peer not in _LOOPBACK_PEERS:
+        return peer
+
+    # The local Nginx proxy replaces these headers with its direct client's IP.
+    forwarded = request.headers.get("x-forwarded-for", "").split(",", 1)[0].strip()
+    for value in (forwarded, request.headers.get("x-real-ip", "").strip()):
+        if value:
+            try:
+                return str(ip_address(value))
+            except ValueError:
+                pass
+    return peer
 
 
 def _login_limited(client_ip):
@@ -62,8 +82,10 @@ def _clear_login_failures(client_ip):
 
 
 def _cookie_secure(request):
-    # Explicit deployment configuration is required when TLS terminates at a proxy.
-    return config.COOKIE_SECURE or request.url.scheme == "https"
+    # Preserve HTTPS cookies when TLS terminates at the trusted local proxy.
+    return (config.COOKIE_SECURE or request.url.scheme == "https"
+            or (request.client is not None and request.client.host in _LOOPBACK_PEERS
+                and request.headers.get("x-forwarded-proto") == "https"))
 
 
 
@@ -196,7 +218,7 @@ def login_page(request: Request, error: str = ""):
 async def login_submit(request: Request):
     if auth.user_count() == 0:
         return RedirectResponse("/setup", status_code=303)
-    client_ip = request.client.host if request.client else "unknown"
+    client_ip = _login_client_ip(request)
     if _login_limited(client_ip):
         return PlainTextResponse("Too many failed sign-in attempts. Wait 15 minutes before trying again.", status_code=429)
     form = await request.form()
@@ -499,6 +521,7 @@ async def save_settings(request: Request):
         s["alertLevel"] = _number(form.get("alertLevel"), s["alertLevel"], 0, 15)
         s["logRetention"] = _number(form.get("logRetention"), s["logRetention"], 1, 3650)
     elif tab == "response":
+        # These settings are stored for display only. Active response is not implemented.
         s["arEnabled"] = form.get("arEnabled") == "1"
         if form.get("arCommand") in cfg.AR_COMMANDS:
             s["arCommand"] = form.get("arCommand")

@@ -116,6 +116,16 @@ The main environment variables are:
 | `HYSHIELD_GEO` | `on` | Set to `off` to disable external IP geolocation |
 | `HYSHIELD_COOKIE_SECURE` | `false` | Set to `true` behind HTTPS termination |
 | `HYSHIELD_AUTH_SECRET` | Generated in data directory | Persistent session-signing secret |
+| `HONEYPOT_NAME` | `Unset` | Sensor display name |
+| `HONEYPOT_LAT` | Unset | Sensor latitude in decimal degrees |
+| `HONEYPOT_LNG` | Unset | Sensor longitude in decimal degrees |
+| `HONEYPOT_CITY` | `Unset` | Deployment city |
+| `HONEYPOT_COUNTRY` | `Unset` | Deployment country |
+
+On a systemd deployment, set these five variables under `[Service]` in the
+`hyshield-dashboard` service or drop-in using `Environment="NAME=value"`, then
+restart the service. The sensor pin and destination arcs are omitted until both
+coordinates are configured.
 
 Do not bind the application to `0.0.0.0` or expose port 8000 publicly in the production deployment. Nginx proxies to the loopback-bound application.
 

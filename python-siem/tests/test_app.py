@@ -37,7 +37,7 @@ def test_every_page_renders(client, path):
 
 
 def test_live_activity_is_a_dashboard_tab_and_retired_pages_are_removed(client):
-    dashboard = client.get("/")
+    dashboard = client.get("/dashboard")
     assert dashboard.status_code == 200
     assert 'href="/live"' in dashboard.text
     assert "Real-time Attack Map" in dashboard.text
@@ -143,7 +143,7 @@ def test_loopback_origin_alias_is_allowed_but_external_origin_is_not(client):
 
 
 def test_csp_allows_only_same_origin_bundled_scripts(client):
-    response = client.get("/")
+    response = client.get("/dashboard")
     assert "script-src 'self'" in response.headers["content-security-policy"]
     assert "script-src 'none'" not in response.headers["content-security-policy"]
     assert '<script src="/static/app.js?v=12" defer></script>' in response.text
@@ -152,9 +152,10 @@ def test_csp_allows_only_same_origin_bundled_scripts(client):
 
 
 def test_api_key_is_never_echoed(client):
-    client.post("/settings", data={"tab": "intel", "vtEnabled": "1", "vtKey": "SECRET-KEY-123"})
+    key = "SECRET-KEY-123"
+    client.post("/settings", data={"tab": "intel", "vtEnabled": "1", "vtKey": key})
     for path in ("/api/settings", "/settings?tab=intel", "/settings?tab=raw"):
-        assert "SECRET-KEY-123" not in client.get(path).text, path
+        assert key not in client.get(path).text, path
     assert client.get("/api/settings").json()["vtKeySet"] is True
     client.post("/settings", data={"tab": "intel", "clearKey": "1"})
     assert client.get("/api/settings").json()["vtKeySet"] is False
@@ -316,7 +317,7 @@ def test_protected_routes_require_login_and_setup_closes_after_bootstrap(client)
     from fastapi.testclient import TestClient
     unauthenticated = TestClient(app)
     unauthenticated.cookies.clear()
-    page = unauthenticated.get("/", follow_redirects=False)
+    page = unauthenticated.get("/dashboard", follow_redirects=False)
     assert page.status_code == 303 and page.headers["location"] == "/login"
     api = unauthenticated.get("/api/events")
     assert api.status_code == 401
@@ -362,6 +363,30 @@ def test_login_throttling_returns_429_after_eight_failures(client):
                           follow_redirects=False)
     assert blocked.status_code == 429
     main._clear_login_failures("testclient")
+
+
+@pytest.mark.parametrize(("peer", "headers", "expected"), [
+    ("127.0.0.1", {"x-forwarded-for": "192.0.2.10, 192.0.2.11",
+                   "x-real-ip": "192.0.2.12"}, "192.0.2.10"),
+    ("::1", {"x-real-ip": "2001:db8::10"}, "2001:db8::10"),
+    ("192.0.2.20", {"x-forwarded-for": "192.0.2.10",
+                     "x-real-ip": "192.0.2.12"}, "192.0.2.20"),
+])
+def test_login_throttling_uses_only_trusted_proxy_headers(client, monkeypatch, peer, headers, expected):
+    from app import main
+
+    # TestClient uses a synthetic peer. Set a realistic direct socket peer.
+    transport = TestClient(app, client=(peer, 12345))
+    monkeypatch.setattr(main, "_LOGIN_MAX_FAILURES", 1)
+    main._clear_login_failures(expected)
+    try:
+        response = transport.post("/login", headers=headers,
+                                  data={"username": "not-a-user", "password": "wrong"},
+                                  follow_redirects=False)
+        assert response.status_code == 429
+        assert main._login_limited(expected)
+    finally:
+        main._clear_login_failures(expected)
 
 
 def test_secure_cookie_can_be_forced_for_tls_terminating_proxy(client, monkeypatch):

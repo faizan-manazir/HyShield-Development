@@ -58,7 +58,7 @@ def public(settings):
 def raw_config(s):
     """The ossec-style text shown on the 'Raw Configuration' tab (key stays hidden)."""
     key = "************" if s["vtKey"] and s["vtEnabled"] else ""
-    return f"""<!-- HyShield / SIEM Configuration -->
+    return f"""<!-- HyShield / SIEM Configuration preview. Active response and threat-intelligence lookups are not implemented. -->
 <ossec_config>
   <global>
     <jsonout_output>yes</jsonout_output>

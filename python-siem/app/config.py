@@ -27,13 +27,18 @@ POLL_SECONDS = float(os.environ.get("POLL_SECONDS", "2"))
 # HYSHIELD_GEO=off stops the app from calling the HTTPS IP geolocation provider.
 GEO_LOOKUP = os.environ.get("HYSHIELD_GEO", "on").lower() != "off"
 
-# Where your honeypot physically is (arcs on the map point here)
+# Draw a sensor marker and arcs only when both coordinates are configured.
+def _coordinate(name):
+    value = os.environ.get(name)
+    return float(value) if value else None
+
+
 HONEYPOT = {
-    "name": os.environ.get("HONEYPOT_NAME", "HyShield Honeypot Sensor"),
-    "lat": float(os.environ.get("HONEYPOT_LAT", "33.6844")),
-    "lng": float(os.environ.get("HONEYPOT_LNG", "73.0479")),
-    "city": os.environ.get("HONEYPOT_CITY", "Islamabad"),
-    "country": os.environ.get("HONEYPOT_COUNTRY", "Pakistan"),
+    "name": os.environ.get("HONEYPOT_NAME", "Unset"),
+    "lat": _coordinate("HONEYPOT_LAT"),
+    "lng": _coordinate("HONEYPOT_LNG"),
+    "city": os.environ.get("HONEYPOT_CITY", "Unset"),
+    "country": os.environ.get("HONEYPOT_COUNTRY", "Unset"),
 }
 # A private IP you want shown as your own analyst/lab machine on the map (optional)
 ANALYST_LAN_IP = os.environ.get("ANALYST_LAN_IP", "192.168.100.11")

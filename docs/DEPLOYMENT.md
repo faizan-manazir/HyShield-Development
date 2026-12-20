@@ -104,6 +104,20 @@ sudo nginx -T
 sudo nginx -t
 ```
 
+For a public-facing Nginx proxy, set these in the HTTPS site's HyShield
+`location` block. Replace incoming forwarding headers with the client address
+observed by Nginx. Appending the incoming chain would allow a client to choose
+its login rate-limit bucket.
+
+```nginx
+proxy_set_header X-Forwarded-For $remote_addr;
+proxy_set_header X-Real-IP $remote_addr;
+proxy_set_header X-Forwarded-Proto $scheme;
+```
+
+Keep Uvicorn bound to loopback. The `python run.py` entry point disables Uvicorn's
+proxy-header rewriting so the application can check the direct peer.
+
 After a deliberate configuration change:
 
 ```bash
@@ -145,6 +159,21 @@ The following services were enabled and observed active after a full VM reboot:
 | `hyshield-dashboard` | Python SIEM dashboard |
 
 The dashboard service runs from `/home/azureuser/hyshield/python-siem` using the project's `venv` Python interpreter. Its configured Cowrie input is `/home/azureuser/hyshield/var/log/cowrie/cowrie.json`; geolocation is disabled in the service environment (`HYSHIELD_GEO=off`).
+
+Configure the sensor map location in the `hyshield-dashboard` systemd service
+environment. Use `sudo systemctl edit hyshield-dashboard` and set these under
+`[Service]` using `Environment="NAME=value"` (one line per setting).
+
+| Variable | Value |
+|---|---|
+| `HONEYPOT_NAME` | Sensor display name |
+| `HONEYPOT_LAT` | Latitude in decimal degrees |
+| `HONEYPOT_LNG` | Longitude in decimal degrees |
+| `HONEYPOT_CITY` | Deployment city |
+| `HONEYPOT_COUNTRY` | Deployment country |
+
+The name, city and country default to `Unset`. Set both coordinates to display
+a sensor pin and destination arcs. Restart `hyshield-dashboard` after saving.
 
 The `fake-ubuntu` container uses Docker restart policy `unless-stopped`. It is a separately managed container; the upstream Cowrie Docker Compose file is not the control mechanism for this decoy container.
 
