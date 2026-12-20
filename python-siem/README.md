@@ -63,7 +63,8 @@ The deployment can also set `COWRIE_LOG_PATH` in the service environment or sele
 
 | Route | Purpose |
 |---|---|
-| `/` | Authenticated security overview |
+| `/` | Public HyShield homepage (production deployment) |
+| `/dashboard` | Authenticated SIEM security overview |
 | `/live` | Recent Cowrie activity |
 | `/geomap` | Approximate source-IP map |
 | `/mitre` | Selected ATT&CK technique matches |
