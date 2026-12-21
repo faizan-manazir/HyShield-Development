@@ -3,7 +3,7 @@
 **HyShield — Hybrid AI-Driven SSH Honeypot Framework with Dockerized Command Execution** is a defensive cybersecurity research platform that captures SSH honeypot activity, provides an isolated environment for command interaction, and turns collected telemetry into searchable security-investigation data.
 
 **Live deployment:** [https://hyshield.tech](https://hyshield.tech)  
-The root page is the public project homepage. Use **SIEM Login** to access the authenticated monitoring dashboard.
+The root page is the public project homepage. Use **SIEM sign in** to access the authenticated monitoring dashboard.
 
 > **Authorized research only.** Deploy this platform only on systems and networks you own or are explicitly authorized to monitor. A honeypot is an exposed decoy and must be isolated from production infrastructure.
 
@@ -94,6 +94,14 @@ The SIEM reads the configured Cowrie JSON-lines log, processes new records and p
 - Administrative/authentication audit history.
 - System settings.
 - Standalone HTML report export.
+
+### Web interface
+
+- The responsive public homepage introduces the platform, architecture, technology and research. Its example SSH terminal illustrates how a Cowrie command appears as a SIEM event.
+- The HyShield shield appears on the homepage and in the dashboard sidebar. The homepage, dashboard, sign-in and initial-setup pages share the same browser favicon.
+- Security Overview uses larger metric values and panel headings, with stronger contrast for alert descriptions, status labels and map legends. Shared dashboard styles improve navigation, table readability and visible keyboard focus. Light and dark appearance modes remain available.
+
+The homepage uses [home.html](python-siem/app/templates/home.html) and [home.css](python-siem/app/static/home.css). Dashboard pages share [base.html](python-siem/app/templates/base.html) and [style.css](python-siem/app/static/style.css). Both stylesheets are served directly by the app.
 
 ### Roles
 
