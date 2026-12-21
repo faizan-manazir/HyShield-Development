@@ -1373,7 +1373,7 @@ body[data-page] .sidebar a.nav {
 }
 
 body[data-page] .topbar-search {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -1383,17 +1383,17 @@ body[data-page] .shell :is(a, button, input, select, textarea, [tabindex]):focus
 }
 
 body[data-page="overview"] .kpi-number {
-  font-weight: 650;
+  font-size: 33px;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
 body[data-page="overview"] .kpi-foot {
-  font-weight: 500;
   white-space: normal;
 }
 
 body[data-page="overview"] .overview-card-heading h3 {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
 }
 
@@ -1401,9 +1401,10 @@ body[data-page="overview"] .overview-card-heading > a {
   font-weight: 600;
 }
 
-body[data-page="overview"] :is(.kpi-foot, .overview-card-heading p, .priority-copy p, .overview-map-legend) {
+body[data-page="overview"] :is(.kpi-foot, .overview-card-heading p, .priority-copy p, .overview-map-legend, .overview-country-row, .overview-status-list span) {
   color: var(--dashboard-secondary-text);
-  font-size: 11px;
+  font-size: 12px;
+  font-weight: 500;
   line-height: 1.5;
 }
 
@@ -1411,4 +1412,58 @@ body[data-page="overview"] .overview-map-legend {
   flex-wrap: wrap;
   column-gap: 12px;
   row-gap: 4px;
+}
+
+body[data-page] main .page-head h1 {
+  font-size: clamp(25px, 3vw, 29px);
+  font-weight: 750;
+}
+
+body[data-page] main :is(.page-head .sub, .hint) {
+  color: var(--dashboard-secondary-text);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+body[data-page] main .card-head :is(h2, h3) {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+body[data-page] main .tablewrap th {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+body[data-page] main .tablewrap td {
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+body[data-page] main .tablewrap td a {
+  font-weight: 600;
+}
+
+body[data-page="overview"] .overview-heading h1 {
+  font-size: clamp(27px, 3vw, 32px);
+  font-weight: 750;
+}
+
+body[data-page="overview"] .overview-heading .sub {
+  color: var(--dashboard-secondary-text);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+body[data-page="overview"] .overview-priority-title {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+body[data-page="overview"] .overview-status-list b {
+  font-size: 11px;
+  font-weight: 700;
+  text-align: right;
+  white-space: normal;
 }
