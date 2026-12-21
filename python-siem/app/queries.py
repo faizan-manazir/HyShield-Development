@@ -186,14 +186,27 @@ def _session_row(s):
             "mitre": summary.get("mitre", []), "location": geo.resolve(s["src_ip"])}
 
 
-def sessions(sort="LATEST", limit=500):
-    statements = {
-        "LATEST": "SELECT * FROM sessions ORDER BY start_time DESC LIMIT ?",
-        "THREAT": "SELECT * FROM sessions ORDER BY threat_score DESC, start_time DESC LIMIT ?",
-        "EVENTS": "SELECT * FROM sessions ORDER BY event_count DESC, start_time DESC LIMIT ?",
+def normalize_session_status(status):
+    status = (status or "ALL").upper()
+    return status if status in ("ALL", "OPEN", "CLOSED") else "ALL"
+
+
+def sessions(sort="LATEST", limit=500, status="ALL"):
+    # Filter in SQLite before applying the existing result limit.
+    status = normalize_session_status(status)
+    orders = {
+        "LATEST": "start_time DESC",
+        "THREAT": "threat_score DESC, start_time DESC",
+        "EVENTS": "event_count DESC, start_time DESC",
     }
-    statement = statements.get(sort, statements["LATEST"])
-    return [_session_row(s) for s in _rows(statement, (limit,))]
+    sql = "SELECT * FROM sessions"
+    args = []
+    if status != "ALL":
+        sql += " WHERE is_closed = ?"
+        args.append(1 if status == "CLOSED" else 0)
+    sql += " ORDER BY " + orders.get(sort, orders["LATEST"]) + " LIMIT ?"
+    args.append(limit)
+    return [_session_row(s) for s in _rows(sql, args)]
 
 
 # Cowrie event -> stage name shown in the "attack story"
