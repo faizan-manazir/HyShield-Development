@@ -1,0 +1,64 @@
+{"eventid":"cowrie.session.connect","timestamp":"2026-12-21T07:00:00Z","session":"de0000000000","src_ip":"192.0.2.21","sensor":"hyshield-synthetic-fixture","src_port":42000,"dst_ip":"192.0.2.10","dst_port":2222}
+{"eventid":"cowrie.client.version","timestamp":"2026-12-21T07:00:01Z","session":"de0000000000","src_ip":"192.0.2.21","sensor":"hyshield-synthetic-fixture","version":"SSH-2.0-DemoClient"}
+{"eventid":"cowrie.login.failed","timestamp":"2026-12-21T07:00:02Z","session":"de0000000000","src_ip":"192.0.2.21","sensor":"hyshield-synthetic-fixture","username":"demo","password":"synthetic-invalid"}
+{"eventid":"cowrie.login.success","timestamp":"2026-12-21T07:00:03Z","session":"de0000000000","src_ip":"192.0.2.21","sensor":"hyshield-synthetic-fixture","username":"demo","password":"synthetic-demo"}
+{"eventid":"cowrie.command.input","timestamp":"2026-12-21T07:00:04Z","session":"de0000000000","src_ip":"192.0.2.21","sensor":"hyshield-synthetic-fixture","input":"whoami"}
+{"eventid":"cowrie.command.input","timestamp":"2026-12-21T07:00:05Z","session":"de0000000000","src_ip":"192.0.2.21","sensor":"hyshield-synthetic-fixture","input":"pwd"}
+{"eventid":"cowrie.command.input","timestamp":"2026-12-21T07:00:06Z","session":"de0000000000","src_ip":"192.0.2.21","sensor":"hyshield-synthetic-fixture","input":"uname -a"}
+{"eventid":"cowrie.session.closed","timestamp":"2026-12-21T07:00:07Z","session":"de0000000000","src_ip":"192.0.2.21","sensor":"hyshield-synthetic-fixture","duration":7.0}
+{"eventid":"cowrie.session.connect","timestamp":"2026-12-21T07:15:00Z","session":"de0000000001","src_ip":"198.51.100.31","sensor":"hyshield-synthetic-fixture","src_port":42001,"dst_ip":"192.0.2.10","dst_port":2222}
+{"eventid":"cowrie.client.version","timestamp":"2026-12-21T07:15:01Z","session":"de0000000001","src_ip":"198.51.100.31","sensor":"hyshield-synthetic-fixture","version":"SSH-2.0-DemoClient"}
+{"eventid":"cowrie.login.failed","timestamp":"2026-12-21T07:15:02Z","session":"de0000000001","src_ip":"198.51.100.31","sensor":"hyshield-synthetic-fixture","username":"demo","password":"synthetic-invalid"}
+{"eventid":"cowrie.login.success","timestamp":"2026-12-21T07:15:03Z","session":"de0000000001","src_ip":"198.51.100.31","sensor":"hyshield-synthetic-fixture","username":"demo","password":"synthetic-demo"}
+{"eventid":"cowrie.command.input","timestamp":"2026-12-21T07:15:04Z","session":"de0000000001","src_ip":"198.51.100.31","sensor":"hyshield-synthetic-fixture","input":"id"}
+{"eventid":"cowrie.command.input","timestamp":"2026-12-21T07:15:05Z","session":"de0000000001","src_ip":"198.51.100.31","sensor":"hyshield-synthetic-fixture","input":"ls"}
+{"eventid":"cowrie.command.input","timestamp":"2026-12-21T07:15:06Z","session":"de0000000001","src_ip":"198.51.100.31","sensor":"hyshield-synthetic-fixture","input":"cat /etc/os-release"}
+{"eventid":"cowrie.session.closed","timestamp":"2026-12-21T07:15:07Z","session":"de0000000001","src_ip":"198.51.100.31","sensor":"hyshield-synthetic-fixture","duration":7.0}
+{"eventid":"cowrie.session.connect","timestamp":"2026-12-21T07:30:00Z","session":"de0000000002","src_ip":"203.0.113.41","sensor":"hyshield-synthetic-fixture","src_port":42002,"dst_ip":"192.0.2.10","dst_port":2222}
+{"eventid":"cowrie.client.version","timestamp":"2026-12-21T07:30:01Z","session":"de0000000002","src_ip":"203.0.113.41","sensor":"hyshield-synthetic-fixture","version":"SSH-2.0-DemoClient"}
+{"eventid":"cowrie.login.failed","timestamp":"2026-12-21T07:30:02Z","session":"de0000000002","src_ip":"203.0.113.41","sensor":"hyshield-synthetic-fixture","username":"demo","password":"synthetic-invalid"}
+{"eventid":"cowrie.login.success","timestamp":"2026-12-21T07:30:03Z","session":"de0000000002","src_ip":"203.0.113.41","sensor":"hyshield-synthetic-fixture","username":"demo","password":"synthetic-demo"}
+{"eventid":"cowrie.command.input","timestamp":"2026-12-21T07:30:04Z","session":"de0000000002","src_ip":"203.0.113.41","sensor":"hyshield-synthetic-fixture","input":"hostname"}
+{"eventid":"cowrie.command.input","timestamp":"2026-12-21T07:30:05Z","session":"de0000000002","src_ip":"203.0.113.41","sensor":"hyshield-synthetic-fixture","input":"date"}
+{"eventid":"cowrie.command.input","timestamp":"2026-12-21T07:30:06Z","session":"de0000000002","src_ip":"203.0.113.41","sensor":"hyshield-synthetic-fixture","input":"cat /proc/cpuinfo"}
+{"eventid":"cowrie.session.closed","timestamp":"2026-12-21T07:30:07Z","session":"de0000000002","src_ip":"203.0.113.41","sensor":"hyshield-synthetic-fixture","duration":7.0}
+{"eventid":"cowrie.session.connect","timestamp":"2026-12-21T07:45:00Z","session":"de0000000003","src_ip":"192.0.2.21","sensor":"hyshield-synthetic-fixture","src_port":42003,"dst_ip":"192.0.2.10","dst_port":2222}
+{"eventid":"cowrie.client.version","timestamp":"2026-12-21T07:45:01Z","session":"de0000000003","src_ip":"192.0.2.21","sensor":"hyshield-synthetic-fixture","version":"SSH-2.0-DemoClient"}
+{"eventid":"cowrie.login.failed","timestamp":"2026-12-21T07:45:02Z","session":"de0000000003","src_ip":"192.0.2.21","sensor":"hyshield-synthetic-fixture","username":"demo","password":"synthetic-invalid"}
+{"eventid":"cowrie.login.success","timestamp":"2026-12-21T07:45:03Z","session":"de0000000003","src_ip":"192.0.2.21","sensor":"hyshield-synthetic-fixture","username":"demo","password":"synthetic-demo"}
+{"eventid":"cowrie.command.input","timestamp":"2026-12-21T07:45:04Z","session":"de0000000003","src_ip":"192.0.2.21","sensor":"hyshield-synthetic-fixture","input":"whoami"}
+{"eventid":"cowrie.command.input","timestamp":"2026-12-21T07:45:05Z","session":"de0000000003","src_ip":"192.0.2.21","sensor":"hyshield-synthetic-fixture","input":"pwd"}
+{"eventid":"cowrie.command.input","timestamp":"2026-12-21T07:45:06Z","session":"de0000000003","src_ip":"192.0.2.21","sensor":"hyshield-synthetic-fixture","input":"uname -a"}
+{"eventid":"cowrie.session.closed","timestamp":"2026-12-21T07:45:07Z","session":"de0000000003","src_ip":"192.0.2.21","sensor":"hyshield-synthetic-fixture","duration":7.0}
+{"eventid":"cowrie.session.connect","timestamp":"2026-12-21T08:00:00Z","session":"de0000000004","src_ip":"198.51.100.31","sensor":"hyshield-synthetic-fixture","src_port":42004,"dst_ip":"192.0.2.10","dst_port":2222}
+{"eventid":"cowrie.client.version","timestamp":"2026-12-21T08:00:01Z","session":"de0000000004","src_ip":"198.51.100.31","sensor":"hyshield-synthetic-fixture","version":"SSH-2.0-DemoClient"}
+{"eventid":"cowrie.login.failed","timestamp":"2026-12-21T08:00:02Z","session":"de0000000004","src_ip":"198.51.100.31","sensor":"hyshield-synthetic-fixture","username":"demo","password":"synthetic-invalid"}
+{"eventid":"cowrie.login.success","timestamp":"2026-12-21T08:00:03Z","session":"de0000000004","src_ip":"198.51.100.31","sensor":"hyshield-synthetic-fixture","username":"demo","password":"synthetic-demo"}
+{"eventid":"cowrie.command.input","timestamp":"2026-12-21T08:00:04Z","session":"de0000000004","src_ip":"198.51.100.31","sensor":"hyshield-synthetic-fixture","input":"id"}
+{"eventid":"cowrie.command.input","timestamp":"2026-12-21T08:00:05Z","session":"de0000000004","src_ip":"198.51.100.31","sensor":"hyshield-synthetic-fixture","input":"ls"}
+{"eventid":"cowrie.command.input","timestamp":"2026-12-21T08:00:06Z","session":"de0000000004","src_ip":"198.51.100.31","sensor":"hyshield-synthetic-fixture","input":"cat /etc/os-release"}
+{"eventid":"cowrie.session.closed","timestamp":"2026-12-21T08:00:07Z","session":"de0000000004","src_ip":"198.51.100.31","sensor":"hyshield-synthetic-fixture","duration":7.0}
+{"eventid":"cowrie.session.connect","timestamp":"2026-12-21T08:15:00Z","session":"de0000000005","src_ip":"203.0.113.41","sensor":"hyshield-synthetic-fixture","src_port":42005,"dst_ip":"192.0.2.10","dst_port":2222}
+{"eventid":"cowrie.client.version","timestamp":"2026-12-21T08:15:01Z","session":"de0000000005","src_ip":"203.0.113.41","sensor":"hyshield-synthetic-fixture","version":"SSH-2.0-DemoClient"}
+{"eventid":"cowrie.login.failed","timestamp":"2026-12-21T08:15:02Z","session":"de0000000005","src_ip":"203.0.113.41","sensor":"hyshield-synthetic-fixture","username":"demo","password":"synthetic-invalid"}
+{"eventid":"cowrie.login.success","timestamp":"2026-12-21T08:15:03Z","session":"de0000000005","src_ip":"203.0.113.41","sensor":"hyshield-synthetic-fixture","username":"demo","password":"synthetic-demo"}
+{"eventid":"cowrie.command.input","timestamp":"2026-12-21T08:15:04Z","session":"de0000000005","src_ip":"203.0.113.41","sensor":"hyshield-synthetic-fixture","input":"hostname"}
+{"eventid":"cowrie.command.input","timestamp":"2026-12-21T08:15:05Z","session":"de0000000005","src_ip":"203.0.113.41","sensor":"hyshield-synthetic-fixture","input":"date"}
+{"eventid":"cowrie.command.input","timestamp":"2026-12-21T08:15:06Z","session":"de0000000005","src_ip":"203.0.113.41","sensor":"hyshield-synthetic-fixture","input":"cat /proc/cpuinfo"}
+{"eventid":"cowrie.session.closed","timestamp":"2026-12-21T08:15:07Z","session":"de0000000005","src_ip":"203.0.113.41","sensor":"hyshield-synthetic-fixture","duration":7.0}
+{"eventid":"cowrie.session.connect","timestamp":"2026-12-21T08:30:00Z","session":"de0000000006","src_ip":"192.0.2.21","sensor":"hyshield-synthetic-fixture","src_port":42006,"dst_ip":"192.0.2.10","dst_port":2222}
+{"eventid":"cowrie.client.version","timestamp":"2026-12-21T08:30:01Z","session":"de0000000006","src_ip":"192.0.2.21","sensor":"hyshield-synthetic-fixture","version":"SSH-2.0-DemoClient"}
+{"eventid":"cowrie.login.failed","timestamp":"2026-12-21T08:30:02Z","session":"de0000000006","src_ip":"192.0.2.21","sensor":"hyshield-synthetic-fixture","username":"demo","password":"synthetic-invalid"}
+{"eventid":"cowrie.login.success","timestamp":"2026-12-21T08:30:03Z","session":"de0000000006","src_ip":"192.0.2.21","sensor":"hyshield-synthetic-fixture","username":"demo","password":"synthetic-demo"}
+{"eventid":"cowrie.command.input","timestamp":"2026-12-21T08:30:04Z","session":"de0000000006","src_ip":"192.0.2.21","sensor":"hyshield-synthetic-fixture","input":"whoami"}
+{"eventid":"cowrie.command.input","timestamp":"2026-12-21T08:30:05Z","session":"de0000000006","src_ip":"192.0.2.21","sensor":"hyshield-synthetic-fixture","input":"pwd"}
+{"eventid":"cowrie.command.input","timestamp":"2026-12-21T08:30:06Z","session":"de0000000006","src_ip":"192.0.2.21","sensor":"hyshield-synthetic-fixture","input":"uname -a"}
+{"eventid":"cowrie.session.closed","timestamp":"2026-12-21T08:30:07Z","session":"de0000000006","src_ip":"192.0.2.21","sensor":"hyshield-synthetic-fixture","duration":7.0}
+{"eventid":"cowrie.session.connect","timestamp":"2026-12-21T08:45:00Z","session":"de0000000007","src_ip":"198.51.100.31","sensor":"hyshield-synthetic-fixture","src_port":42007,"dst_ip":"192.0.2.10","dst_port":2222}
+{"eventid":"cowrie.client.version","timestamp":"2026-12-21T08:45:01Z","session":"de0000000007","src_ip":"198.51.100.31","sensor":"hyshield-synthetic-fixture","version":"SSH-2.0-DemoClient"}
+{"eventid":"cowrie.login.failed","timestamp":"2026-12-21T08:45:02Z","session":"de0000000007","src_ip":"198.51.100.31","sensor":"hyshield-synthetic-fixture","username":"demo","password":"synthetic-invalid"}
+{"eventid":"cowrie.login.success","timestamp":"2026-12-21T08:45:03Z","session":"de0000000007","src_ip":"198.51.100.31","sensor":"hyshield-synthetic-fixture","username":"demo","password":"synthetic-demo"}
+{"eventid":"cowrie.command.input","timestamp":"2026-12-21T08:45:04Z","session":"de0000000007","src_ip":"198.51.100.31","sensor":"hyshield-synthetic-fixture","input":"id"}
+{"eventid":"cowrie.command.input","timestamp":"2026-12-21T08:45:05Z","session":"de0000000007","src_ip":"198.51.100.31","sensor":"hyshield-synthetic-fixture","input":"ls"}
+{"eventid":"cowrie.command.input","timestamp":"2026-12-21T08:45:06Z","session":"de0000000007","src_ip":"198.51.100.31","sensor":"hyshield-synthetic-fixture","input":"cat /etc/os-release"}
+{"eventid":"cowrie.session.closed","timestamp":"2026-12-21T08:45:07Z","session":"de0000000007","src_ip":"198.51.100.31","sensor":"hyshield-synthetic-fixture","duration":7.0}
