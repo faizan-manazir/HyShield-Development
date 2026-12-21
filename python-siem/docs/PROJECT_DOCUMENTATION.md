@@ -300,7 +300,9 @@ Event Explorer applies category and text filters in the database query before li
 
 The dashboard shares Jinja navigation, the HyShield shield and favicon, and light and dark appearance modes. Security Overview uses larger metrics and panel headings. On mobile, User Management and Audit Logs allow horizontal scrolling inside their table containers.
 
-The **Open Sessions** overview card counts rows in `sessions` where `is_closed = 0`; a Cowrie `cowrie.session.closed` event marks the session closed. Authentication is not required for a connection to count. The card also shows **Total captured**, the count of all retained session records, open or closed. These metrics update with the overview refresh. Missing disconnect events can leave stale records marked open, so this is not a direct socket count. The API retains the `activeSessions` key for compatibility and adds `totalSessions`.
+The **Open Sessions** overview card counts rows in `sessions` where `is_closed = 0`; a Cowrie `cowrie.session.closed` event marks the session closed. Authentication is not required for a connection to count. The card also shows **Total captured**, the count of all retained session records, open or closed. These metrics update with the overview refresh. Missing disconnect events can leave stale records marked open, so this is not a direct socket count. The API retains the `activeSessions` key for compatibility and adds `totalSessions`. Click the Open Sessions count to list open records or Total captured to list all records. The Sessions page has an Open/Closed status column and All/Open/Closed filters that combine with the existing sort options and persist during live refresh. Filtering takes place before the 500-row result limit.
+
+Telemetry Distribution shows event categories (Authentication, Commands, Connection events, Informational). Connection events are event records, not unique sessions. The donut and legend counts refresh from the same category data. Clicking a slice or legend label opens the matching Event Explorer category.
 
 A session detail page shows a timeline, captured command activity and separate Access, Activity, Execution and Intent scores. A connection can appear in the timeline even when Cowrie recorded no interactive shell commands for that session.
 
@@ -418,13 +420,13 @@ Known route groups include:
 |---|---|
 | `GET /api/health` | Low-information liveness response; intentionally unauthenticated. |
 | `GET /api/overview/metrics` | Overview metrics and time/category summaries. |
-| `GET /api/overview/refresh` | Overview metrics and chart markup for refresh. |
+| `GET /api/overview/refresh` | Overview metrics, category counts and chart markup for refresh. |
 | `GET /api/overview/charts` | Overview chart markup. |
 | `GET /api/geo/visual` | Map markup and geolocation summary data. |
 | `GET /api/alerts` | Alert data, optionally filtered by severity. |
 | `GET /api/events` | Event search/category query with a bounded result limit. |
 | `GET /api/actors` | Actor summaries. |
-| `GET /api/sessions` | Session list. |
+| `GET /api/sessions` | Session list; accepts `status=ALL`, `OPEN`, or `CLOSED` with the existing sort parameter. |
 | `GET /api/sessions/{session_id}` | Session detail. |
 | `GET /api/geo` | Geolocation overview data. |
 | `GET /api/mitre` | ATT&CK technique summary. |
