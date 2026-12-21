@@ -1467,3 +1467,55 @@ body[data-page="overview"] .overview-status-list b {
   text-align: right;
   white-space: normal;
 }
+
+/* Stack dashboard controls at phone widths and allow long account names to wrap. */
+@media (max-width: 720px) {
+  .topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding-block: 12px;
+    margin-inline: -14px;
+  }
+
+  .topbar-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .topbar-actions .topbar-search {
+    grid-column: 1 / -1;
+    min-width: 0;
+    min-height: 44px;
+  }
+
+  .topbar-actions .user-identity {
+    flex-wrap: wrap;
+    min-height: 44px;
+  }
+
+  .user-identity-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .topbar-actions .role-chip {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .topbar-actions form { margin: 0; }
+  .topbar-actions form .btn { min-height: 44px; white-space: nowrap; }
+
+  .sidebar a.nav { min-width: 0; overflow-wrap: anywhere; }
+  .sidebar a.nav > span:first-child { flex-shrink: 0; }
+
+  .overview-head-actions { flex-wrap: wrap; justify-content: flex-start; }
+  .overview-head-actions .btn { min-height: 44px; white-space: normal; }
+  .overview-kpi { padding: 12px; }
+  .kpi-label { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+  .kpi-tag { display: none; }
+  .kpi-bottom { flex-wrap: wrap; }
+  .overview-card-heading { flex-wrap: wrap; }
+}
