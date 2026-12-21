@@ -29,7 +29,10 @@ a:focus-visible, button:focus-visible, pre:focus-visible {
 .skip-link:focus { transform: none; }
 .icon-library { position: absolute; width: 0; height: 0; overflow: hidden; }
 .icon { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-.wrap { width: min(100% - 2rem, 76rem); margin-inline: auto; }
+.wrap {
+  width: min(100% - 2rem, 92rem);
+  margin-inline: auto;
+}
 .site-header { border-bottom: 1px solid var(--border); }
 .nav-row, nav, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.2rem; }
 .nav-row { justify-content: space-between; padding-block: .9rem; }
@@ -133,7 +136,8 @@ pre {
   .stats-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 @media (min-width: 62rem) {
-  .hero-grid { grid-template-columns: 1.15fr 1fr; }
+  .wrap { width: min(100% - 6vw, 92rem); }
+  .hero-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
   .preview-grid, .research-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .features { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .terminal pre { min-block-size: 15rem; }
