@@ -14,7 +14,7 @@ The Python SIEM is HyShield's authenticated monitoring and investigation applica
 - Approximate public-IP geolocation and interactive map (can be disabled).
 - Role-based access for Super Admin, Security Analyst and Read-Only Auditor.
 - Authentication and administrative audit history.
-- On-demand standalone HTML security report.
+- Standalone HTML exports for a current dashboard snapshot or a custom UTC date range and optional source IP.
 - FastAPI OpenAPI interface at `/docs`.
 
 Scores are heuristic indicators, not probabilities. ATT&CK mappings are behavioral references, not attribution. Geolocation is approximate and not a person's precise location.
@@ -76,9 +76,17 @@ The deployment can also set `COWRIE_LOG_PATH` in the service environment or sele
 | `/users` | User management for authorized administrators |
 | `/audit-logs` | Administrative and authentication audit history |
 | `/reports/export.html` | Standalone HTML report download |
+| `/reports/custom` | Custom report form with UTC dates and optional source IP |
+| `/reports/custom.html` | Download the filtered standalone HTML report |
 | `/docs` | FastAPI OpenAPI explorer (authenticated) |
 
 The public HyShield homepage is served by the parent application at `/` in the production Nginx deployment; the SIEM login flow takes users to the dashboard.
+
+## Dashboard and reports
+
+Security Overview shows live telemetry and the collection window in UTC. Open a session to review its timeline, captured command activity and risk assessment. On narrow screens, swipe horizontally inside the User Management and Audit Logs tables to see additional columns.
+
+On **Security Overview**, select **Export HTML Report** for a current snapshot or **Custom Report** to set the start and end dates in UTC. Both dates are included. Leave **Source IP** blank to include every source in the selected window, or enter one IPv4 or IPv6 address. The download is a standalone HTML file based on telemetry already ingested into SQLite. The collection window shown on the dashboard describes available telemetry and can differ from the requested report dates.
 
 ## Authentication and data
 
