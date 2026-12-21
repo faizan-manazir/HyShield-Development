@@ -490,10 +490,11 @@ def actors_page(request: Request, sort: str = "EVENTS"):
 
 
 @app.get("/sessions")
-def sessions_page(request: Request, sort: str = "LATEST"):
+def sessions_page(request: Request, sort: str = "LATEST", status: str = "ALL"):
     sort = sort if sort in ("LATEST", "THREAT", "EVENTS") else "LATEST"
-    return render(request, "sessions.html", "sessions", refresh=5, sort=sort,
-                  sessions=queries.sessions(sort))
+    status = queries.normalize_session_status(status)
+    return render(request, "sessions.html", "sessions", refresh=5, sort=sort, status=status,
+                  sessions=queries.sessions(sort, status=status))
 
 
 @app.get("/sessions/{session_id}")
@@ -630,6 +631,7 @@ def api_overview_refresh():
         "metrics": data["metrics"],
         "timeline_svg": charts.area_chart(data["timeline"]),
         "donut_svg": charts.donut(data["categories"]),
+        "categories": [{"name": name, "value": value} for name, value, _ in data["categories"]],
     }
 
 
@@ -664,8 +666,8 @@ def api_actors():
 
 
 @app.get("/api/sessions")
-def api_sessions(sort: str = "LATEST"):
-    return queries.sessions(sort)
+def api_sessions(sort: str = "LATEST", status: str = "ALL"):
+    return queries.sessions(sort, status=status)
 
 
 @app.get("/api/sessions/{session_id}")
