@@ -119,17 +119,44 @@ pre {
 .bars meter::-moz-meter-bar { background: var(--accent); }
 .comparison .refined { border-color: #5087a8; }
 .feature-icon { width: 1.65rem; height: 1.65rem; color: var(--accent); margin-bottom: .65rem; }
-.diagram { margin: 1rem 0 0; padding: clamp(.6rem, 3vw, 1.35rem); }
-.diagram svg { display: block; width: min(100%, 46rem); height: auto; margin-inline: auto; }
-.diagram figcaption { text-align: center; color: var(--muted); font-size: .88rem; }
-.diagram-paths path { fill: none; stroke: #6687a8; stroke-width: 2.5; }
-#arrowhead path { fill: #6687a8; }
-.diagram-packets path { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 4 42; animation: packets 1.8s linear 3; }
-@keyframes packets { to { stroke-dashoffset: -46; } }
-.diagram-nodes rect { fill: var(--raised); stroke: var(--border); stroke-width: 2; }
-.diagram-nodes .optional-node { stroke: #6687a8; stroke-dasharray: 6 4; }
-.diagram-nodes text { fill: var(--text); font-size: 19px; font-weight: 650; text-anchor: middle; }
-.diagram-label { fill: var(--muted); font-size: 17px; }
+.system-map { margin: 1.4rem 0 0; padding: clamp(.9rem, 2.5vw, 1.75rem); background: linear-gradient(135deg, #14253a, #0c1725 75%); }
+.system-key { display: flex; flex-wrap: wrap; gap: .55rem 1.4rem; margin-bottom: 1rem; color: var(--muted); font-size: .85rem; }
+.system-key span { display: inline-flex; gap: .45rem; align-items: center; }
+.system-key span::before { content: ""; width: 1.45rem; border-top: 2px solid var(--accent); }
+.system-key .key-telemetry::before { border-color: #75ddb8; }
+.system-key .key-optional::before { border-color: #c4a7ff; border-top-style: dashed; }
+.system-diagram { display: none; width: 100%; height: auto; }
+.system-zone { stroke: var(--border); }
+.system-boundary { fill: #142942; fill-opacity: .66; stroke: #466584; stroke-dasharray: 5 5; }
+.system-kicker { fill: #b5cfe8; font-size: 13px; font-weight: 700; letter-spacing: 1.4px; }
+.telemetry-label { fill: #91e6ca; }
+.system-lines path { fill: none; stroke-width: 2; }
+.lane-command { stroke: var(--accent); }
+.lane-telemetry { stroke: #75ddb8; }
+.lane-optional { stroke: #c4a7ff; stroke-dasharray: 6 5; }
+.system-nodes rect { fill: url(#system-node); stroke: #466684; }
+.system-nodes text { fill: var(--text); font-size: 20px; font-weight: 750; }
+.system-nodes .node-detail { fill: var(--muted); font-size: 13.5px; font-weight: 550; }
+.system-nodes .system-optional-node { fill: #221f3b; stroke: #9c85cb; stroke-dasharray: 5 4; }
+.system-nodes .optional-label { fill: #ddcfff; }
+.system-packets path { fill: none; stroke: #e1f7ff; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 4 38; animation: system-packets 1.5s linear 3; animation-fill-mode: forwards; }
+.system-packets .telemetry-packet { stroke: #dbfff0; }
+@keyframes system-packets { 0% { stroke-dashoffset: 42; opacity: 1; } 85% { opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+.system-mobile { display: grid; gap: 1rem; }
+.system-mobile section { border: 1px solid var(--border); padding: .85rem; border-radius: .65rem; background: var(--bg); }
+.system-mobile ol { padding-inline-start: 1.3rem; margin: 0; }
+.system-mobile li { padding: .35rem 0 .35rem .2rem; }
+.system-mobile li::marker { color: var(--accent); }
+.system-mobile li span { display: block; color: var(--muted); font-size: .9rem; }
+.mobile-optional { margin: .6rem 0 0; color: #ddcfff; font-size: .88rem; }
+.system-map figcaption { margin-top: .9rem; color: var(--muted); font-size: .9rem; }
+@media (min-width: 62rem) {
+  .system-diagram { display: block; }
+  .system-mobile { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .system-packets { display: none; }
+}
 .footer { padding-block: 1.2rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: .6rem 1rem; color: var(--muted); font-size: .9rem; }
 @media (min-width: 40rem) {
   .comparison, .closing, .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -144,5 +171,4 @@ pre {
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .diagram-packets path { animation: none; }
 }
