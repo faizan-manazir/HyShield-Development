@@ -39,7 +39,7 @@
   </article>
   <article class="card overview-kpi kpi-sessions">
     <div class="kpi-top"><span class="kpi-icon">⌁</span><span class="kpi-label">OPEN SESSIONS</span><span class="kpi-tag">LIVE</span></div>
-    <div class="kpi-bottom"><div><div id="metric-active-sessions" class="kpi-number">{{ d.metrics.activeSessions }}</div><div class="kpi-foot" title="Sessions without a recorded disconnect">Total captured: <span id="metric-total-sessions">{{ '{:,}'.format(d.metrics.totalSessions) }}</span></div></div></div>
+    <div class="kpi-bottom"><div><div class="kpi-number"><a class="kpi-session-link" href="/sessions?status=OPEN" title="View sessions without a recorded disconnect" aria-label="View open sessions"><span id="metric-active-sessions">{{ '{:,}'.format(d.metrics.activeSessions) }}</span></a></div><div class="kpi-foot"><a class="kpi-session-link" href="/sessions?status=ALL" title="View all captured sessions">Total captured: <span id="metric-total-sessions">{{ '{:,}'.format(d.metrics.totalSessions) }}</span></a></div></div></div>
   </article>
   <article class="card overview-kpi kpi-actors">
     <div class="kpi-top"><span class="kpi-icon">◎</span><span class="kpi-label">UNIQUE SOURCE IPS</span><span class="kpi-tag">ACTORS</span></div>
@@ -83,7 +83,12 @@
       <div class="overview-card-heading"><div><h3>Telemetry Distribution</h3><p>Events by observed category</p></div></div>
       <div class="overview-distribution-body">
         <div id="overview-donut" class="overview-donut-chart">{{ donut_svg|safe }}</div>
-        <div class="overview-distribution-legend">{% for name, value, color in d.categories %}<div><i style="background:{{ color }}"></i><span>{{ name }}</span><b>{{ value }}</b></div>{% endfor %}</div>
+        {% set category_labels = {'AUTH': 'Authentication', 'CMD': 'Commands', 'SESS': 'Connection events', 'INFO': 'Informational'} %}
+        <div class="overview-distribution-legend">
+          {% for name, value, color in d.categories %}
+          <div><i style="background:{{ color }}"></i><span><a href="/explorer?category={{ name }}">{{ category_labels.get(name, name) }}</a></span><b id="metric-category-{{ name }}">{{ '{:,}'.format(value) }}</b></div>
+          {% endfor %}
+        </div>
       </div>
     </section>
     <section class="card overview-status-panel">
