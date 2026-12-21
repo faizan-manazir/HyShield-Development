@@ -1555,3 +1555,28 @@ body[data-page="overview"] .overview-status-list b {
   .searchbar { grid-template-columns: minmax(0, 1fr); }
   .searchbar :is(input, select, button, .btn) { min-width: 0; min-height: 44px; }
 }
+
+/* Keep session evidence readable across narrow and wide layouts. */
+.session-detail-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+.session-detail-grid > * { min-width: 0; }
+.session-step-copy { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.session-step-copy h4 { flex-wrap: wrap; row-gap: 4px; }
+.session-detail-grid .term-bar > span { min-width: 0; overflow-wrap: anywhere; }
+.session-detail-grid .term pre { word-break: normal; overflow-wrap: anywhere; }
+.session-detail-grid .why li > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+
+@media (max-width: 820px) {
+  .session-detail-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .session-detail-grid :is(.story, .pad) { padding: 16px; }
+  .session-detail-grid .step { gap: 12px; padding-bottom: 20px; }
+  .session-detail-grid .step:last-child { padding-bottom: 0; }
+  .session-detail-grid .dims { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+}
+
+/* Match the topbar's negative margins to main's tablet gutters. */
+@media (min-width: 721px) and (max-width: 760px) {
+  .topbar { margin-inline: -14px; padding-inline: 14px; }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  main { padding-inline: 22px; }
+}

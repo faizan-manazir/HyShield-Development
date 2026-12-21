@@ -15,13 +15,13 @@
   </div>
 </div>
 
-<div class="grid" style="grid-template-columns: 5fr 7fr">
+<div class="grid session-detail-grid">
   <div class="card story">
     <h3 style="margin-bottom:28px;letter-spacing:.08em">SESSION TIMELINE</h3>
     {% for step in s.story %}
     <div class="step">
       <div class="pt {{ 'hot' if step.hot }}"></div>
-      <div style="flex:1"><h4>{{ step.stage }}<span>{{ step.time|tm }}</span></h4><p>{{ step.text }}</p></div>
+      <div class="session-step-copy"><h4>{{ step.stage }}<span>{{ step.time|tm }}</span></h4><p>{{ step.text }}</p></div>
     </div>
     {% else %}<div class="muted">No events were captured for this session.</div>{% endfor %}
   </div>
