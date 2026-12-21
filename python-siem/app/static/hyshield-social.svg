@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#08101b"/>
+  <path d="M0 526h1200M0 560h1200M0 594h1200M105 0v630M165 0v630M225 0v630" fill="none" stroke="#14273a"/>
+  <image href="hyshield-mark.png" x="84" y="119" width="92" height="92"/>
+  <text x="84" y="293" fill="#edf5ff" font-family="DejaVu Sans" font-size="76" font-weight="700">HyShield</text>
+  <text x="87" y="353" fill="#78d9ff" font-family="DejaVu Sans" font-size="28">SSH honeypot + Python SIEM</text>
+  <text x="87" y="410" fill="#c0cfe0" font-family="DejaVu Sans" font-size="24">Defensive security research</text>
+  <rect x="601" y="135" width="508" height="350" rx="18" fill="#101d2e" stroke="#344b66" stroke-width="2"/>
+  <text x="632" y="185" fill="#edf5ff" font-family="DejaVu Sans" font-size="22" font-weight="700">Security Overview</text>
+  <path d="M632 220h446M632 385h446" stroke="#344b66" stroke-width="2"/>
+  <path d="M638 353l65-38 63 16 58-63 53 36 58-25 46 16 87-54" fill="none" stroke="#78d9ff" stroke-width="5" stroke-linejoin="round"/>
+  <text x="632" y="432" fill="#c0cfe0" font-family="DejaVu Sans" font-size="19">Illustrative SIEM view</text>
+</svg>

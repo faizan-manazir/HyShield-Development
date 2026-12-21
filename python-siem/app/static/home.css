@@ -172,3 +172,40 @@ pre {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+/* Public metrics, preview and architecture controls. */
+nav a[aria-current="location"] { color: var(--accent); text-decoration: underline; text-underline-offset: .4em; }
+nav .sign-in { border: 1px solid #6285a5; background: var(--surface); padding: .5rem .8rem; border-radius: .5rem; }
+nav .sign-in:hover { border-color: var(--accent); }
+.stats-grid dd[data-stat="collection_window"] { font-size: .94rem; line-height: 1.4; overflow-wrap: anywhere; }
+.sample-label { display: inline-block; }
+.dashboard-shot { margin: 1rem 0 0; padding: 1rem; }
+.dashboard-shot figcaption { font-weight: 750; margin-bottom: .65rem; }
+.dashboard-shot img { display: block; width: min(100%, 52rem); height: auto; border-radius: .55rem; margin-inline: auto; }
+.system-controls { margin: .6rem 0 1rem; }
+.internet-zone { fill: #3a2439; fill-opacity: .48; stroke: #996781; }
+.analyst-zone { fill: #143a34; fill-opacity: .45; stroke: #4b8a78; }
+.boundary-locks { fill: none; stroke: #edf5ff; stroke-width: 2; }
+.system-nodes rect[data-node] { cursor: pointer; }
+.system-nodes text { pointer-events: none; }
+.system-nodes .node-active { stroke: var(--accent); stroke-width: 2.5px; fill: #20405d; }
+#system-packet { fill: #b5edff; stroke: #08101b; stroke-width: 2px; pointer-events: none; }
+#system-packet.packet-telemetry { fill: #75ddb8; }
+.system-inspector { margin-top: 1rem; }
+.system-inspector summary { cursor: pointer; font-weight: 700; }
+.system-inspector summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.node-buttons { display: flex; flex-wrap: wrap; gap: .4rem; margin: .7rem 0; }
+.node-buttons button { min-height: 40px; border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: .4rem; padding: .35rem .65rem; cursor: pointer; }
+.node-buttons button[aria-pressed="true"] { background: #20405d; border-color: var(--accent); }
+.system-stage { padding: .85rem; background: var(--bg); border: 1px solid var(--border); border-radius: .55rem; }
+.system-stage p { margin: 0 0 .4rem; }
+.system-stage pre { margin-bottom: 0; }
+.event-comparison, .findings-grid { margin-top: 1rem; }
+.findings-grid + .actions { margin-top: 1rem; }
+.event-table { overflow-x: auto; }
+.event-table table { width: 100%; border-collapse: collapse; }
+.event-table th, .event-table td { padding: .6rem .35rem; border-bottom: 1px solid var(--border); text-align: left; }
+.findings-chart label { display: block; margin-block: .45rem; color: var(--muted); font-size: .9rem; }
+.findings-chart meter { display: block; width: 100%; accent-color: var(--accent); }
+.findings-list { margin: 0; padding-left: 1.25rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

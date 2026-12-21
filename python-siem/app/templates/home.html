@@ -13,16 +13,26 @@
   <meta property="og:title" content="HyShield | SSH Honeypot and Python SIEM">
   <meta property="og:description" content="Follow an SSH interaction from the decoy to an analyst’s session timeline.">
   <meta property="og:url" content="https://www.hyshield.tech/">
-  <!-- TODO: Replace the shield artwork with a 1200 × 630 social preview when available. -->
-  <meta property="og:image" content="https://www.hyshield.tech/static/hyshield-mark.png">
-  <meta property="og:image:alt" content="Blue HyShield shield logo">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image" content="https://www.hyshield.tech/static/hyshield-social.png">
+  <meta property="og:image:alt" content="HyShield shield and an illustrative SIEM dashboard">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="HyShield | SSH Honeypot and Python SIEM">
   <meta name="twitter:description" content="Explore SSH honeypot telemetry through an illustrative SIEM workspace.">
-  <meta name="twitter:image" content="https://www.hyshield.tech/static/hyshield-mark.png">
-  <meta name="twitter:image:alt" content="Blue HyShield shield logo">
-  <link rel="stylesheet" href="/static/home.css?v=8">
-  <script src="/static/home-demo.js?v=1" defer></script>
+  <meta name="twitter:image" content="https://www.hyshield.tech/static/hyshield-social.png">
+  <meta name="twitter:image:alt" content="HyShield shield and an illustrative SIEM dashboard">
+  <link rel="stylesheet" href="/static/home.css?v=9">
+  <script src="/static/home-demo.js?v=2" defer></script>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"HyShield",
+   "url":"https://www.hyshield.tech/",
+   "codeRepository":"https://github.com/faizan-manazir/HyShield-Development",
+   "programmingLanguage":["Python","JavaScript","HTML","CSS"],
+   "author":{"@type":"Person","name":"Faizan Manazir",
+     "sameAs":"https://www.linkedin.com/in/faizan-manazir-38046527a/"},
+   "description":"Defensive SSH honeypot and Python SIEM built as a final year project."}
+  </script>
 </head>
 <body>
   <!-- Inline line icons share Lucide-style 24 × 24 strokes. -->
@@ -32,6 +42,7 @@
     <symbol id="icon-chart" viewBox="0 0 24 24"><path d="M4 4v16h16M8 15l4-4 3 2 5-6"/></symbol>
     <symbol id="icon-spark" viewBox="0 0 24 24"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/></symbol>
     <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
     <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
     <symbol id="icon-shield" viewBox="0 0 24 24"><path d="M12 22s7-3 7-10V5l-7-3-7 3v7c0 7 7 10 7 10Z"/><path d="m9 12 2 2 4-4"/></symbol>
   </svg>
@@ -80,13 +91,13 @@ Linux research-decoy 5.15.0-generic x86_64 GNU/Linux</code></pre>
 
     <section class="stats" aria-labelledby="stats-title">
       <div class="wrap">
-        <div class="stats-heading"><h2 id="stats-title">Telemetry at a glance</h2><p id="stats-status" role="status">Loading public metrics</p></div>
+        <div class="stats-heading"><h2 id="stats-title">Telemetry at a glance</h2><p id="stats-status" role="status">Metrics unavailable</p></div>
         <dl class="stats-grid">
-          <div><dt>Sessions captured</dt><dd data-stat="sessions">—</dd></div>
-          <div><dt>Unique source IPs</dt><dd data-stat="ips">—</dd></div>
-          <div><dt>Commands logged</dt><dd data-stat="commands">—</dd></div>
-          <div><dt>Source countries</dt><dd data-stat="countries">—</dd></div>
-          <div><dt>Uptime</dt><dd data-stat="uptime_seconds">—</dd></div>
+          <div><dt>Sessions captured</dt><dd data-stat="sessions">Unavailable</dd></div>
+          <div><dt>Unique source IPs</dt><dd data-stat="ips">Unavailable</dd></div>
+          <div><dt>Commands logged</dt><dd data-stat="commands">Unavailable</dd></div>
+          <div><dt>Source countries</dt><dd data-stat="countries">Unavailable</dd></div>
+          <div><dt>Collection window</dt><dd data-stat="collection_window">Unavailable</dd></div>
         </dl>
       </div>
     </section>
@@ -94,34 +105,42 @@ Linux research-decoy 5.15.0-generic x86_64 GNU/Linux</code></pre>
     <section id="demo" class="section wrap" aria-labelledby="demo-title">
       <p class="eyebrow">Public demo</p>
       <h2 id="demo-title">SIEM Preview</h2>
-      <p class="section-copy">Explore a sample session, recorded commands, and source-country summaries without signing in. These panels use illustrative data.</p>
-      <!-- TODO: Replace any article below with a real screenshot in a figure.
-           Use a descriptive alt, explicit width and height, and loading="lazy".
-           Redact credentials, public-facing infrastructure details and identifiers before publishing. -->
+      <p class="section-copy">Explore two panels from an illustrative session alongside the live source-country breakdown.</p>
       <div class="preview-grid">
         <article class="panel card">
-          <h3>Session timeline</h3>
+          <h3>Session timeline</h3><p class="badge sample-label">Sample session</p>
           <ol class="timeline">
             <li><time>02:06:44</time><span>SSH connection opened</span></li>
-            <li><time>02:06:45</time><span>Decoy login recorded</span></li>
-            <li><time>02:06:47</time><span>Command input recorded</span></li>
+            <li><time>02:06:45</time><span>First login attempt failed</span></li>
+            <li><time>02:06:46</time><span>Decoy login recorded</span></li>
+            <li><time>02:06:47</time><span>Identity checked with whoami</span></li>
+            <li><time>02:06:48</time><span>CPU information requested</span></li>
+            <li><time>02:06:49</time><span>System information requested</span></li>
+            <li><time>02:06:50</time><span>Download attempted</span></li>
             <li><time>02:06:52</time><span>Connection closed</span></li>
           </ol>
         </article>
         <article class="panel card">
-          <h3>Command view</h3>
-          <dl class="command-list"><div><dt>02:06:47</dt><dd><code>ls</code></dd></div><div><dt>02:06:48</dt><dd><code>cat /etc/passwd</code></dd></div><div><dt>02:06:50</dt><dd><code>uname -a</code></dd></div></dl>
+          <h3>Command view</h3><p class="badge sample-label">Sample session</p>
+          <dl class="command-list">
+            <div><dt>02:06:47</dt><dd><code>whoami</code></dd></div>
+            <div><dt>02:06:48</dt><dd><code>cat /proc/cpuinfo</code></dd></div>
+            <div><dt>02:06:49</dt><dd><code>uname -a</code></dd></div>
+            <div><dt>02:06:50</dt><dd><code>wget https://example.invalid/sample.txt</code></dd></div>
+          </dl>
         </article>
         <article class="panel card">
-          <h3>Top source countries</h3>
-          <ul class="bars">
-            <li><span>Netherlands <b>164</b></span><meter min="0" max="200" value="164" aria-label="Netherlands, 164 events">164</meter></li>
-            <li><span>Pakistan <b>73</b></span><meter min="0" max="200" value="73" aria-label="Pakistan, 73 events">73</meter></li>
-            <li><span>United States <b>41</b></span><meter min="0" max="200" value="41" aria-label="United States, 41 events">41</meter></li>
-          </ul>
-          <p class="muted small">Approximate location of source infrastructure.</p>
+          <h3>Sessions by source country</h3>
+          <p id="country-status" class="muted small">Metrics unavailable</p>
+          <ul id="country-bars" class="bars"></ul>
+          <p class="muted small">Approximate source infrastructure location. Unmapped sessions are included as Unknown.</p>
         </article>
       </div>
+      <figure class="panel dashboard-shot">
+        <figcaption>Real dashboard <span class="muted small">· Screenshot placeholder</span></figcaption>
+        <!-- TODO: Replace the placeholder with an approved, redacted dashboard screenshot and update its alt text. -->
+        <img src="/static/siem-screenshot-placeholder.svg" width="1200" height="630" alt="Placeholder for a redacted HyShield dashboard screenshot" loading="lazy">
+      </figure>
     </section>
 
     <section id="ai" class="section section-tint" aria-labelledby="ai-title">
@@ -139,6 +158,18 @@ Linux localhost 5.15.0-generic #1 SMP x86_64 GNU/Linux</code></pre>
             <h3>AI-refined output</h3><p class="muted small">Illustrative response for the same command</p>
             <pre tabindex="0" aria-label="Illustrative refined uname output"><code>$ uname -a
 Linux research-decoy 5.15.0-generic #1 SMP x86_64 GNU/Linux</code></pre>
+          </article>
+          <article class="panel card">
+            <h3>Static OS release output</h3><p class="muted small">Illustrative baseline</p>
+            <pre tabindex="0" aria-label="Illustrative static OS release output"><code>$ cat /etc/os-release
+PRETTY_NAME="Ubuntu 20.04.6 LTS"
+VERSION_CODENAME=focal</code></pre>
+          </article>
+          <article class="panel card refined">
+            <h3>Profile-aligned OS release output</h3><p class="muted small">Illustrative Ubuntu 22.04 decoy profile</p>
+            <pre tabindex="0" aria-label="Illustrative profile-aligned OS release output"><code>$ cat /etc/os-release
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+VERSION_CODENAME=jammy</code></pre>
           </article>
         </div>
       </div>
@@ -164,6 +195,10 @@ Linux research-decoy 5.15.0-generic #1 SMP x86_64 GNU/Linux</code></pre>
             <span class="key-telemetry">Telemetry</span>
             <span class="key-optional">Optional refinement</span>
           </div>
+          <div class="actions system-controls">
+            <button class="button primary" type="button" id="run-command">Run <code>uname -a</code></button>
+            <button class="button" type="button" id="show-telemetry">Show telemetry</button>
+          </div>
           <svg class="system-diagram" viewBox="0 0 1120 404" role="img" aria-labelledby="diagram-title diagram-desc" xmlns="http://www.w3.org/2000/svg">
             <title id="diagram-title">HyShield command and telemetry paths</title>
             <desc id="diagram-desc">SSH and Telnet clients reach Cowrie. The local bridge sends supported commands to the Docker decoy, sanitizes the returned output, can refine selected responses using Groq, and returns the response to Cowrie. Cowrie JSON events are ingested into SQLite and reviewed in the Python SIEM.</desc>
@@ -175,8 +210,11 @@ Linux research-decoy 5.15.0-generic #1 SMP x86_64 GNU/Linux</code></pre>
             </defs>
             <rect class="system-zone" x="1" y="1" width="1118" height="402" rx="16" fill="url(#system-grid)"/>
             <rect class="system-boundary" x="452" y="45" width="642" height="193" rx="15"/>
-            <text class="system-kicker" x="472" y="69">HYSHIELD DECOY ENVIRONMENT</text>
-            <text class="system-kicker telemetry-label" x="236" y="276">TELEMETRY PIPELINE</text>
+            <rect class="internet-zone" x="12" y="45" width="192" height="193" rx="15"/>
+            <rect class="analyst-zone" x="224" y="249" width="870" height="141" rx="15"/>
+            <text class="system-kicker" x="25" y="69">INTERNET (UNTRUSTED)</text>
+            <text class="system-kicker" x="472" y="69">DECOY ENVIRONMENT (ISOLATED)</text>
+            <text class="system-kicker telemetry-label" x="236" y="276">ANALYST ZONE (TRUSTED)</text>
 
             <g class="system-lines">
               <path class="lane-command" d="M194 129H231" marker-end="url(#command-arrow)"/>
@@ -185,27 +223,48 @@ Linux research-decoy 5.15.0-generic #1 SMP x86_64 GNU/Linux</code></pre>
               <path class="lane-optional" d="M584 165V201H826"/>
               <path class="lane-telemetry" d="M319 166V290" marker-end="url(#telemetry-arrow)"/>
               <path class="lane-telemetry" d="M407 331H476" marker-end="url(#telemetry-arrow)"/>
-              <path class="lane-telemetry" d="M692 331H827" marker-end="url(#telemetry-arrow)"/>
+              <path class="lane-telemetry" d="M692 331H710M806 331H827" marker-end="url(#telemetry-arrow)"/>
             </g>
-            <g class="system-packets" aria-hidden="true"><path d="M692 129H827"/><path class="telemetry-packet" d="M319 168V286M695 331H823"/></g>
+            <g class="boundary-locks" aria-hidden="true">
+              <use href="#icon-lock" x="200" y="105" width="18" height="18"/>
+              <use href="#icon-lock" x="437" y="105" width="18" height="18"/>
+              <use href="#icon-lock" x="330" y="234" width="18" height="18"/>
+            </g>
+            <g class="system-packets" aria-hidden="true"><circle id="system-packet" r="5" cx="0" cy="0" visibility="hidden"/></g>
 
             <g class="system-nodes">
-              <rect x="24" y="92" width="170" height="74" rx="11"/><text x="40" y="121">SSH / Telnet</text><text class="node-detail" x="40" y="145">Inbound sessions</text>
-              <rect x="231" y="92" width="176" height="74" rx="11"/><text x="247" y="121">Cowrie</text><text class="node-detail" x="247" y="145">Session and event capture</text>
-              <rect x="476" y="92" width="216" height="74" rx="11"/><text x="493" y="121">Local bridge</text><text class="node-detail" x="493" y="145">Dispatch and sanitize output</text>
-              <rect x="827" y="92" width="240" height="74" rx="11"/><text x="844" y="121">Docker executor</text><text class="node-detail" x="844" y="145">Supported decoy commands</text>
-              <rect class="system-optional-node" x="827" y="181" width="240" height="42" rx="8"/><text class="node-detail optional-label" x="844" y="207">Groq · selected output only</text>
-              <rect x="231" y="290" width="176" height="82" rx="11"/><text x="247" y="322">Cowrie JSON</text><text class="node-detail" x="247" y="347">Raw event stream</text>
-              <rect x="476" y="290" width="216" height="82" rx="11"/><text x="493" y="322">SIEM ingestor</text><text class="node-detail" x="493" y="347">Normalize and store in SQLite</text>
-              <rect x="827" y="290" width="240" height="82" rx="11"/><text x="844" y="322">Python SIEM</text><text class="node-detail" x="844" y="347">Sessions, alerts and reports</text>
+              <rect data-node="client" x="24" y="92" width="170" height="74" rx="11"/><text x="40" y="121">SSH / Telnet</text><text class="node-detail" x="40" y="145">Inbound sessions</text>
+              <rect data-node="cowrie" x="231" y="92" width="176" height="74" rx="11"/><text x="247" y="121">Cowrie</text><text class="node-detail" x="247" y="145">Session and event capture</text>
+              <rect data-node="bridge" x="476" y="92" width="216" height="74" rx="11"/><text x="493" y="121">Local bridge</text><text class="node-detail" x="493" y="145">Dispatch and sanitize output</text>
+              <rect data-node="docker" x="827" y="92" width="240" height="74" rx="11"/><text x="844" y="121">Docker executor</text><text class="node-detail" x="844" y="145">Supported decoy commands</text>
+              <rect data-node="groq" class="system-optional-node" x="827" y="181" width="240" height="42" rx="8"/><text class="node-detail optional-label" x="844" y="207">Groq · selected output only</text>
+              <rect data-node="json" x="231" y="290" width="176" height="82" rx="11"/><text x="247" y="322">Cowrie JSON</text><text class="node-detail" x="247" y="347">Raw event stream</text>
+              <rect data-node="ingest" x="476" y="290" width="216" height="82" rx="11"/><text x="493" y="322">SIEM ingestor</text><text class="node-detail" x="493" y="347">Normalize events</text>
+              <rect data-node="sqlite" x="710" y="308" width="96" height="46" rx="9"/><text class="node-detail" x="733" y="336">SQLite</text>
+              <rect data-node="siem" x="827" y="290" width="240" height="82" rx="11"/><text x="844" y="322">Python SIEM</text><text class="node-detail" x="844" y="347">Sessions, alerts and reports</text>
             </g>
           </svg>
           <div class="system-mobile">
             <section><h3>Command and response</h3><ol><li><b>SSH / Telnet</b><span>Inbound sessions</span></li><li><b>Cowrie</b><span>Session and event capture</span></li><li><b>Local bridge and Docker executor</b><span>Dispatch supported commands and sanitize returned output</span></li></ol><p class="mobile-optional">Optional Groq refinement for selected responses.</p></section>
-            <section><h3>Telemetry</h3><ol><li><b>Cowrie JSON</b><span>Raw event stream</span></li><li><b>SIEM ingestor</b><span>Normalize and store in SQLite</span></li><li><b>Python SIEM</b><span>Sessions, alerts and reports</span></li></ol></section>
+            <section><h3>Telemetry</h3><ol><li><b>Cowrie JSON</b><span>Raw event stream</span></li><li><b>SIEM ingestor</b><span>Normalize events</span></li><li><b>SQLite</b><span>Store and query retained records</span></li><li><b>Python SIEM</b><span>Sessions, alerts and reports</span></li></ol></section>
           </div>
+          <details class="system-inspector" open>
+            <summary>Explore architecture nodes</summary>
+            <div class="node-buttons" aria-label="Architecture nodes">
+              <button type="button" data-select-node="client">SSH / Telnet</button><button type="button" data-select-node="cowrie">Cowrie</button>
+              <button type="button" data-select-node="bridge">Local bridge</button><button type="button" data-select-node="docker">Docker</button>
+              <button type="button" data-select-node="groq">Groq</button><button type="button" data-select-node="json">Cowrie JSON</button>
+              <button type="button" data-select-node="ingest">Ingestor</button><button type="button" data-select-node="sqlite">SQLite</button><button type="button" data-select-node="siem">Python SIEM</button>
+            </div>
+            <div class="system-stage"><h3 id="stage-title">Architecture walkthrough</h3><p id="stage-description" role="status">Choose a node or run an illustrative command.</p>
+            <p id="stage-tech" class="muted small"></p><pre id="stage-output" tabindex="0" aria-label="Illustrative stage output">No commands are executed.</pre></div>
+          </details>
           <figcaption>The bridge returns command output to Cowrie. The SIEM reads Cowrie’s JSON log independently of the command path.</figcaption>
         </figure>
+        <div class="comparison event-comparison">
+          <article class="panel card"><h3>Cowrie JSON example</h3><pre tabindex="0"><code>{"eventid":"cowrie.login.failed","src_ip":"203.0.113.x","timestamp":"2026-12-21T02:06:45Z","username":"[masked]","password":"[masked]"}</code></pre></article>
+          <article class="panel card"><h3>Same event in the SIEM</h3><div class="event-table"><table><caption class="sr-only">Normalized example event</caption><thead><tr><th scope="col">Time (UTC)</th><th scope="col">Event</th><th scope="col">Source</th></tr></thead><tbody><tr><td>02:06:45</td><td>Login failed</td><td>203.0.113.x</td></tr></tbody></table></div></article>
+        </div>
       </div>
     </section>
 
@@ -215,12 +274,19 @@ Linux research-decoy 5.15.0-generic #1 SMP x86_64 GNU/Linux</code></pre>
       <div class="research-grid">
         <article><h3>Project goals</h3><p>Capture SSH interactions in a controlled decoy and make the resulting telemetry usable for digital-forensic reconstruction.</p></article>
         <article><h3>Methodology</h3><p>Record Cowrie events, reconstruct timelines by session ID, and compare selected static and refined command responses against the configured decoy profile.</p></article>
-        <article><h3>Key findings</h3><p>HyShield recorded 1,911 Cowrie events across 384 SSH sessions from one source overnight. Grouping failed logins by source and time exposed repeated credential guessing across separate connections.</p><p>The effect of AI refinement on session duration remains a research question.</p></article>
+        <article><h3>Key findings</h3><p><strong>Overnight capture, 20–21 Dec 2026 (UTC):</strong> 1,911 events, 384 sessions, 1 source IP. Grouping failed logins by source and time exposed repeated credential guessing across separate connections.</p><p>The effect of AI refinement on session duration remains a research question.</p></article>
+      </div>
+      <div class="preview-grid findings-grid">
+        <article class="panel card"><h3>Failed logins per hour</h3><p id="findings-status" class="muted small" role="status">Findings chart unavailable</p>
+          <div id="findings-chart" class="findings-chart"></div>
+        </article>
+        <article class="panel card"><h3>Top attempted credentials</h3><ul id="findings-credentials" class="findings-list"></ul></article>
+        <article class="panel card"><h3>Top commands</h3><ul id="findings-commands" class="findings-list"></ul></article>
       </div>
       <div class="actions">
-        <!-- TODO: Add the approved report or poster PDF and replace this disabled button
-             with an <a class="button" href="/static/your-report.pdf" download>. -->
-        <button class="button" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg> Report download pending</button>
+        {% if report_available %}
+        <a class="button" href="/static/hyshield-report.pdf" download><svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg> Download report</a>
+        {% endif %}
         <a class="button" href="https://github.com/faizan-manazir/HyShield-Development">Project repository</a>
       </div>
     </section>
@@ -228,10 +294,10 @@ Linux research-decoy 5.15.0-generic #1 SMP x86_64 GNU/Linux</code></pre>
     <section class="section section-tint" aria-labelledby="builder-title">
       <div class="wrap closing">
         <article>
-          <h2 id="builder-title">Built by</h2>
-          <p><strong>Faizan Manazir, Muhammad Ahmad Ghaffari, and Shan Rasool</strong></p>
+          <h2 id="builder-title">Developed by Faizan Manazir</h2>
+          <p><strong>Lead developer.</strong> Built the honeypot integration, Docker executor, AI refinement layer, and Python SIEM, and handled deployment.</p>
           <p>HyShield is a final year project in cybersecurity and digital forensics at The Islamia University of Bahawalpur.</p>
-          <p>Project contact <strong>Faizan Manazir</strong></p>
+          <p class="muted small">Final year project team: Muhammad Ahmad Ghaffari, Shan Rasool.</p>
           <div class="actions">
             <a href="https://www.linkedin.com/in/faizan-manazir-38046527a/">Faizan on LinkedIn</a>
             <a href="https://github.com/faizan-manazir">Faizan on GitHub</a>

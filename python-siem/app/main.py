@@ -20,7 +20,7 @@ from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import auth, charts, config, db, queries, settings as cfg
+from . import auth, charts, config, db, public_telemetry, queries, settings as cfg
 from .ingest import Ingestor
 
 APP_DIR = Path(__file__).resolve().parent
@@ -32,6 +32,29 @@ _LOGIN_WINDOW_SECONDS = 15 * 60
 _LOGIN_MAX_FAILURES = 8
 _login_failures = defaultdict(deque)
 _login_lock = threading.Lock()
+_request_windows = {}
+_request_window_lock = threading.Lock()
+_PUBLIC_APIS = {"/api/public-stats", "/api/public-findings"}
+
+
+def _allow_request(group, client_ip, limit):
+    """Bounded per-process fixed-window limit using the server-resolved peer."""
+    now = time.monotonic()
+    key = (group, client_ip)
+    with _request_window_lock:
+        if len(_request_windows) >= 4096:
+            expired = [item for item, (end, _) in _request_windows.items() if end <= now]
+            for item in expired:
+                del _request_windows[item]
+            if len(_request_windows) >= 4096 and key not in _request_windows:
+                return False
+        end, count = _request_windows.get(key, (now, 0))
+        if end <= now:
+            end, count = now + 60, 0
+        if count >= limit:
+            return False
+        _request_windows[key] = (end, count + 1)
+        return True
 
 
 def _login_limited(client_ip):
@@ -151,7 +174,12 @@ async def safety(request: Request, call_next):
 
     path = request.url.path
     exempt = path.startswith("/static/") or path in ("/", "/login", "/setup", "/logout", "/api/health")
-    exempt = exempt or (path == "/api/public-stats" and request.method == "GET")
+    public_get = request.method == "GET" and path in _PUBLIC_APIS
+    exempt = exempt or public_get or path in ("/robots.txt", "/sitemap.xml")
+    if public_get or (path == "/login" and request.method == "POST"):
+        peer = request.client.host if request.client else "unknown"
+        if not _allow_request("public" if public_get else "login", peer, 60 if public_get else 12):
+            return JSONResponse({"error": "Too many requests."}, status_code=429, headers={"Retry-After": "60"})
     request.state.user = None
     if not exempt:
         if auth.user_count() == 0:
@@ -167,12 +195,17 @@ async def safety(request: Request, call_next):
                 return JSONResponse({"error": "Your role does not permit this action."}, status_code=403)
             return PlainTextResponse("Forbidden: your role does not permit this action.", status_code=403)
 
+    return await call_next(request)
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
     response = await call_next(request)
-    # No scripts allowed at all: log data comes from attackers, so even if something
-    # slipped through the escaping, the browser would refuse to run it.
+    # Permit same-origin scripts while blocking inline executable JavaScript.
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
         "img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
+    response.headers["X-Frame-Options"] = "DENY"
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "no-referrer"
     return response
@@ -246,7 +279,8 @@ async def setup_submit(request: Request):
 @app.post("/logout")
 def logout():
     response = RedirectResponse("/login", status_code=303)
-    response.delete_cookie(auth.COOKIE_NAME, path="/", httponly=True, samesite="strict")
+    response.delete_cookie(auth.COOKIE_NAME, path="/", httponly=True,
+                           secure=_cookie_secure(request), samesite="strict")
     return response
 
 
@@ -351,16 +385,40 @@ async def api_create_user(request: Request):
 # ===================================================================== PAGES
 @app.get("/")
 def public_home_page(request: Request):
-    return render(request, "home.html", "home")
+    report_available = (APP_DIR / "static" / "hyshield-report.pdf").is_file()
+    return render(request, "home.html", "home", report_available=report_available)
 
 
 @app.get("/api/public-stats")
 def public_stats():
-    # Replace these examples with verified aggregates before setting mode to "live".
+    data = public_telemetry.stats()
     return JSONResponse(
-        {"mode": "sample", "sessions": 384, "ips": 60, "commands": 92,
-         "countries": 12, "uptime_seconds": 604800},
+        data if data is not None else {"error": "Metrics unavailable"},
+        status_code=200 if data is not None else 503,
         headers={"Cache-Control": "no-store"},
+    )
+
+
+@app.get("/api/public-findings")
+def public_findings():
+    return JSONResponse(public_telemetry.findings())
+
+
+@app.get("/robots.txt", include_in_schema=False)
+def robots():
+    return PlainTextResponse(
+        "User-agent: *\nDisallow: /dashboard\nDisallow: /login\nDisallow: /setup\n"
+        "Disallow: /api/\nSitemap: https://www.hyshield.tech/sitemap.xml\n"
+    )
+
+
+@app.get("/sitemap.xml", include_in_schema=False)
+def sitemap():
+    return PlainTextResponse(
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+        '<url><loc>https://www.hyshield.tech/</loc></url></urlset>',
+        media_type="application/xml",
     )
 
 

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#08101b"/>
+  <rect x="94" y="74" width="1012" height="482" rx="22" fill="#101d2e" stroke="#344b66" stroke-width="2"/>
+  <path d="M94 142h1012M306 142v414" stroke="#344b66" stroke-width="2"/>
+  <g fill="#223b54"><rect x="124" y="104" width="72" height="10" rx="5"/><rect x="126" y="188" width="134" height="12" rx="6"/><rect x="126" y="224" width="110" height="12" rx="6"/><rect x="126" y="260" width="128" height="12" rx="6"/></g>
+  <text x="705" y="313" text-anchor="middle" fill="#edf5ff" font-family="sans-serif" font-size="34" font-weight="700">Dashboard screenshot</text>
+  <text x="705" y="355" text-anchor="middle" fill="#c0cfe0" font-family="sans-serif" font-size="23">Redacted capture to be added</text>
+</svg>
