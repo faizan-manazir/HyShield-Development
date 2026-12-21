@@ -1,0 +1,42 @@
+.report-icons { position: absolute; width: 0; height: 0; overflow: hidden; }
+.report-icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.report-page { max-width: 760px; }
+.report-heading { margin-bottom: 22px; }
+.report-back { display: inline-block; margin-bottom: 8px; font-size: 13px; font-weight: 600; }
+.report-heading h1 { margin: 0 0 6px; font-size: clamp(26px, 4vw, 34px); }
+.report-heading .sub { margin: 0; }
+.report-card { padding: clamp(16px, 4vw, 28px); }
+.report-card-head { display: flex; align-items: center; gap: 12px; }
+.report-card-head h2 { margin: 0 0 3px; font-size: 18px; }
+.report-card-head p { margin: 0; color: var(--muted); font-size: 13px; }
+.report-card-icon { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 42px; border: 1px solid var(--line); border-radius: 10px; color: var(--cyan-soft); background: var(--panel2); }
+.report-fields { display: grid; gap: 16px; margin-top: 22px; }
+.report-field { min-width: 0; }
+.report-field label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 650; }
+.report-field label span { margin-inline-start: 5px; font-size: 12px; font-weight: 500; color: var(--muted); }
+.report-field input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 9px 12px;
+  border: 1px solid #456079;
+  border-radius: 9px;
+  background: #0a1524;
+  color: var(--text);
+  font-size: 16px;
+  color-scheme: dark;
+}
+.report-field input:focus-visible { outline-offset: 2px; }
+.report-actions { display: flex; justify-content: flex-end; margin-top: 23px; padding-top: 17px; border-top: 1px solid var(--line); }
+.report-actions .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; font-size: 13px; text-transform: none; }
+.report-error { margin: 16px 0 0; padding: 10px; border: 1px solid var(--line); border-radius: 8px; font-weight: 650; }
+body[data-theme="light"] .report-field input { color-scheme: light; }
+@media (min-width: 540px) {
+  .report-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .report-source { grid-column: 1 / -1; max-width: 330px; }
+}
+@media (max-width: 539px) {
+  .report-actions .btn { width: 100%; }
+}

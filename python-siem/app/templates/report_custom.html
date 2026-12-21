@@ -1,27 +1,48 @@
 {% extends "base.html" %}
 {% block title %}Custom Report - HyShield SIEM{% endblock %}
 {% block content %}
-<div class="page-head">
-  <div>
+<link rel="stylesheet" href="/static/report-custom.css?v=1">
+<svg class="report-icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="report-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6M8 13h8m-8 4h8"/></symbol>
+  <symbol id="report-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></symbol>
+</svg>
+<div class="report-page">
+  <header class="report-heading">
+    <a class="report-back" href="/dashboard">Back to Security Overview</a>
     <h1>Custom Report</h1>
-    <p class="sub">Download a standalone HTML report for the telemetry you want to review.</p>
-  </div>
-  <a class="btn" href="/dashboard">Back to overview</a>
+    <p class="sub">Export telemetry for a specific period or source.</p>
+  </header>
+  <section class="card report-card" aria-labelledby="report-scope">
+    <div class="report-card-head">
+      <div class="report-card-icon"><svg class="report-icon" aria-hidden="true"><use href="#report-file"/></svg></div>
+      <div>
+        <h2 id="report-scope">Report scope</h2>
+        <p id="report-date-help">Both dates are included in UTC.</p>
+      </div>
+    </div>
+    {% if error %}<p class="report-error" role="alert">{{ error }}</p>{% endif %}
+    <form action="/reports/custom.html" method="get">
+      <div class="report-fields">
+        <div class="report-field">
+          <label for="report-start">Start date</label>
+          <input id="report-start" name="start" type="date" value="{{ filters.start }}" required aria-describedby="report-date-help">
+        </div>
+        <div class="report-field">
+          <label for="report-end">End date</label>
+          <input id="report-end" name="end" type="date" value="{{ filters.end }}" required aria-describedby="report-date-help">
+        </div>
+        <div class="report-field report-source">
+          <label for="report-ip">Source IP <span>Optional</span></label>
+          <input id="report-ip" name="source_ip" type="text" value="{{ filters.source_ip }}" placeholder="All sources" maxlength="45" autocomplete="off" autocapitalize="none" spellcheck="false">
+        </div>
+      </div>
+      <div class="report-actions">
+        <button class="btn primary" type="submit">
+          <svg class="report-icon" aria-hidden="true"><use href="#report-download"/></svg>
+          Download HTML report
+        </button>
+      </div>
+    </form>
+  </section>
 </div>
-<section class="card pad" aria-labelledby="report-scope">
-  <h3 id="report-scope">Report scope</h3>
-  <p id="report-date-help" class="hint">Dates include both selected days in UTC. Leave the source IP empty to include all sources.</p>
-  {% if error %}<p role="alert">{{ error }}</p>{% endif %}
-  <form action="/reports/custom.html" method="get">
-    <div class="grid g2" style="margin-top:16px">
-      <div><label for="report-start">Start date (UTC)</label><input id="report-start" name="start" type="date" value="{{ filters.start }}" required aria-describedby="report-date-help" style="display:block;width:100%"></div>
-      <div><label for="report-end">End date (UTC)</label><input id="report-end" name="end" type="date" value="{{ filters.end }}" required aria-describedby="report-date-help" style="display:block;width:100%"></div>
-    </div>
-    <div>
-      <label for="report-ip">Source IP (optional)</label>
-      <input id="report-ip" name="source_ip" type="text" value="{{ filters.source_ip }}" maxlength="45" autocomplete="off" autocapitalize="none" spellcheck="false" style="display:block;width:100%;max-width:26rem;margin-bottom:16px">
-    </div>
-    <button class="btn primary" type="submit">Download HTML report</button>
-  </form>
-</section>
 {% endblock %}
