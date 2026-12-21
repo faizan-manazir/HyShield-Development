@@ -151,6 +151,7 @@ async def safety(request: Request, call_next):
 
     path = request.url.path
     exempt = path.startswith("/static/") or path in ("/", "/login", "/setup", "/logout", "/api/health")
+    exempt = exempt or (path == "/api/public-stats" and request.method == "GET")
     request.state.user = None
     if not exempt:
         if auth.user_count() == 0:
@@ -351,6 +352,16 @@ async def api_create_user(request: Request):
 @app.get("/")
 def public_home_page(request: Request):
     return render(request, "home.html", "home")
+
+
+@app.get("/api/public-stats")
+def public_stats():
+    # Replace these examples with verified aggregates before setting mode to "live".
+    return JSONResponse(
+        {"mode": "sample", "sessions": 384, "ips": 60, "commands": 92,
+         "countries": 12, "uptime_seconds": 604800},
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 @app.get("/dashboard")
