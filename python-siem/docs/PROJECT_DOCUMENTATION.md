@@ -270,7 +270,9 @@ Page routes and exact behavior are defined in `app/main.py` and the templates. U
 | `/settings` | Supported settings and configuration display. |
 | `/users` | User management for authorized administrators. |
 | `/audit-logs` | Administrative/authentication audit history for authorized roles. |
-| `/reports/export.html` | Download a standalone HTML report. |
+| `/reports/export.html` | Download the current standalone HTML snapshot. |
+| `/reports/custom` | Custom report form with UTC dates and optional source IP |
+| `/reports/custom.html` | Download the filtered standalone HTML report |
 | `/docs` | FastAPI OpenAPI explorer; protected by authentication. |
 
 ### Recommended analyst workflow
@@ -293,6 +295,18 @@ Investigation Priorities and Recent Alerts serve different purposes. The priorit
 The refreshable dashboard pages poll at a five-second interval. Event Explorer uses that interval when Auto-refresh is enabled. This is browser polling, not a guarantee that each record will be visible within five seconds; ingestion, database writes, and rendering also affect latency.
 
 Event Explorer applies category and text filters in the database query before limiting results. Results are still capped, so narrow the query when investigating large datasets.
+
+### Mobile dashboard and session review
+
+The dashboard shares Jinja navigation, the HyShield shield and favicon, and light and dark appearance modes. Security Overview uses larger metrics and panel headings. On mobile, User Management and Audit Logs allow horizontal scrolling inside their table containers.
+
+A session detail page shows a timeline, captured command activity and separate Access, Activity, Execution and Intent scores. A connection can appear in the timeline even when Cowrie recorded no interactive shell commands for that session.
+
+### Standalone HTML reports
+
+From Security Overview, select **Export HTML Report** to download the current snapshot. Select **Custom Report** to open the filter form, which defaults to today and the previous six dates in UTC. The end date must be on or after the start date. Both dates are inclusive. An optional exact source IP accepts IPv4 or IPv6. The server validates the inputs and displays any validation error on the form.
+
+The custom export filters telemetry already in SQLite before applying detail-row limits. The report includes a generation time in UTC and the requested filters. A requested range can extend outside the available collection window. Check the dashboard collection window and the original Cowrie logs when accounting for missing dates. Store downloaded reports with the same access controls as other investigation material.
 
 ## 11. Ingestion behavior
 
