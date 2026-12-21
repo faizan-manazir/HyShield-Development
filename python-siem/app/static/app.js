@@ -121,6 +121,9 @@
     const data = await getJSON('/api/overview/refresh');
     text('#metric-total-events', Number(data.metrics.totalEvents).toLocaleString());
     text('#metric-active-sessions', data.metrics.activeSessions);
+    if (data.metrics.totalSessions != null) {
+      text('#metric-total-sessions', Number(data.metrics.totalSessions).toLocaleString());
+    }
     text('#metric-unique-actors', data.metrics.uniqueActors);
     text('#metric-open-alerts', data.metrics.openAlerts);
     // Replace chart SVGs only; surrounding panels, scroll, and page state persist.
