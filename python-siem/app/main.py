@@ -11,7 +11,7 @@ import threading
 import time
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -20,7 +20,7 @@ from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import auth, charts, config, db, queries, settings as cfg
+from . import auth, charts, config, db, queries, reporting, settings as cfg
 from .ingest import Ingestor
 
 APP_DIR = Path(__file__).resolve().parent
@@ -369,6 +369,37 @@ def overview_page(request: Request):
                       "actors": charts.sparkline(data["timeline"], "#a78bfa"),
                       "alerts": charts.sparkline(data["timeline"], "#60a5fa"),
                   })
+
+
+@app.get("/reports/custom")
+def custom_report_page(request: Request):
+    today = datetime.now(timezone.utc).date()
+    filters = {"start": (today - timedelta(days=6)).isoformat(), "end": today.isoformat(), "source_ip": ""}
+    return render(request, "report_custom.html", "overview", filters=filters, error="")
+
+
+@app.get("/reports/custom.html")
+def export_custom_report(request: Request, start: str = "", end: str = "", source_ip: str = ""):
+    try:
+        filters = reporting.parse_filters(start, end, source_ip)
+    except ValueError as exc:
+        return templates.TemplateResponse(
+            request, "report_custom.html",
+            {"page": "overview", "refresh": 0, "current_user": request.state.user,
+             "role_labels": auth.ROLE_LABELS, "filters": {"start": start, "end": end, "source_ip": source_ip},
+             "error": str(exc)},
+            status_code=400,
+        )
+    generated = datetime.now(timezone.utc)
+    return templates.TemplateResponse(
+        request, "report_export.html",
+        {"generated_at": generated.strftime("%Y-%m-%d %H:%M:%S UTC"),
+         "report_filters": filters, **reporting.snapshot(filters)},
+        headers={
+            "Content-Disposition": f'attachment; filename="hyshield-custom-report-{filters["start"]}-to-{filters["end"]}.html"',
+            "Cache-Control": "no-store",
+        },
+    )
 
 
 @app.get("/reports/export.html")

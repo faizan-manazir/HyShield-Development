@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Custom Report - HyShield SIEM{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Custom Report</h1>
+    <p class="sub">Download a standalone HTML report for the telemetry you want to review.</p>
+  </div>
+  <a class="btn" href="/dashboard">Back to overview</a>
+</div>
+<section class="card pad" aria-labelledby="report-scope">
+  <h3 id="report-scope">Report scope</h3>
+  <p id="report-date-help" class="hint">Dates include both selected days in UTC. Leave the source IP empty to include all sources.</p>
+  {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+  <form action="/reports/custom.html" method="get">
+    <div class="grid g2" style="margin-top:16px">
+      <div><label for="report-start">Start date (UTC)</label><input id="report-start" name="start" type="date" value="{{ filters.start }}" required aria-describedby="report-date-help" style="display:block;width:100%"></div>
+      <div><label for="report-end">End date (UTC)</label><input id="report-end" name="end" type="date" value="{{ filters.end }}" required aria-describedby="report-date-help" style="display:block;width:100%"></div>
+    </div>
+    <div>
+      <label for="report-ip">Source IP (optional)</label>
+      <input id="report-ip" name="source_ip" type="text" value="{{ filters.source_ip }}" maxlength="45" autocomplete="off" autocapitalize="none" spellcheck="false" style="display:block;width:100%;max-width:26rem;margin-bottom:16px">
+    </div>
+    <button class="btn primary" type="submit">Download HTML report</button>
+  </form>
+</section>
+{% endblock %}
