@@ -40,6 +40,7 @@ def overview():
     totals = _one("""SELECT
         (SELECT COUNT(*) FROM raw_events)                      AS events,
         (SELECT COUNT(*) FROM sessions WHERE is_closed = 0)    AS active,
+        (SELECT COUNT(*) FROM sessions)                        AS total_sessions,
         (SELECT COUNT(*) FROM alerts WHERE status = 'OPEN')    AS open_alerts,
         (SELECT COUNT(DISTINCT src_ip) FROM sessions)          AS actors""")
 
@@ -58,7 +59,7 @@ def overview():
                   ("SESS", cat["SESS"], "#3b82f6"), ("INFO", cat["INFO"], "#6b7280")]
 
     return {
-        "metrics": {"totalEvents": totals["events"], "activeSessions": totals["active"],
+        "metrics": {"totalEvents": totals["events"], "activeSessions": totals["active"], "totalSessions": totals["total_sessions"],
                     "openAlerts": totals["open_alerts"], "uniqueActors": totals["actors"]},
         "timeline": timeline,
         "categories": categories,
