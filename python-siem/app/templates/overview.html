@@ -38,8 +38,8 @@
     <div class="kpi-bottom"><div><div id="metric-total-events" class="kpi-number">{{ '{:,}'.format(d.metrics.totalEvents) }}</div><div class="kpi-foot">Events ingested from Cowrie</div></div>{{ sparklines.events|safe }}</div>
   </article>
   <article class="card overview-kpi kpi-sessions">
-    <div class="kpi-top"><span class="kpi-icon">⌁</span><span class="kpi-label">OBSERVED SESSIONS</span><span class="kpi-tag">TRACKED</span></div>
-    <div class="kpi-bottom"><div><div id="metric-active-sessions" class="kpi-number">{{ d.metrics.activeSessions }}</div><div class="kpi-foot">SSH activity sessions</div></div>{{ sparklines.sessions|safe }}</div>
+    <div class="kpi-top"><span class="kpi-icon">⌁</span><span class="kpi-label">OPEN SESSIONS</span><span class="kpi-tag">LIVE</span></div>
+    <div class="kpi-bottom"><div><div id="metric-active-sessions" class="kpi-number">{{ d.metrics.activeSessions }}</div><div class="kpi-foot" title="Sessions without a recorded disconnect">Total captured: <span id="metric-total-sessions">{{ '{:,}'.format(d.metrics.totalSessions) }}</span></div></div></div>
   </article>
   <article class="card overview-kpi kpi-actors">
     <div class="kpi-top"><span class="kpi-icon">◎</span><span class="kpi-label">UNIQUE SOURCE IPS</span><span class="kpi-tag">ACTORS</span></div>
