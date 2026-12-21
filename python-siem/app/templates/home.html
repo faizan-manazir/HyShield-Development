@@ -21,7 +21,7 @@
   <meta name="twitter:description" content="Explore SSH honeypot telemetry through an illustrative SIEM workspace.">
   <meta name="twitter:image" content="https://www.hyshield.tech/static/hyshield-mark.png">
   <meta name="twitter:image:alt" content="Blue HyShield shield logo">
-  <link rel="stylesheet" href="/static/home.css?v=7">
+  <link rel="stylesheet" href="/static/home.css?v=8">
   <script src="/static/home-demo.js?v=1" defer></script>
 </head>
 <body>
@@ -157,28 +157,54 @@ Linux research-decoy 5.15.0-generic #1 SMP x86_64 GNU/Linux</code></pre>
     <section id="architecture" class="section section-tint" aria-labelledby="architecture-title">
       <div class="wrap">
         <h2 id="architecture-title">Architecture</h2>
-        <p class="section-copy">Cowrie handles incoming sessions, sends supported commands to the Docker executor, and writes the telemetry consumed by the SIEM.</p>
-        <figure class="panel diagram">
-          <svg viewBox="0 0 560 315" role="img" aria-labelledby="diagram-title diagram-desc" xmlns="http://www.w3.org/2000/svg">
-            <title id="diagram-title">HyShield command and telemetry flow</title>
-            <desc id="diagram-desc">SSH and Telnet reach Cowrie. Cowrie passes supported commands to Docker and ingests the returned output. The optional Groq layer refines selected output. Cowrie JSON events feed the Python SIEM.</desc>
-            <defs><marker id="arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z"/></marker></defs>
-            <g class="diagram-paths" marker-end="url(#arrowhead)">
-              <path d="M158 58H194"/><path d="M368 58H404"/><path d="M474 85V149"/><path d="M282 85V236"/>
+        <p class="section-copy">Follow a command through the decoy, then trace the events it leaves behind to the analyst’s workspace.</p>
+        <figure class="panel system-map">
+          <div class="system-key" aria-label="Diagram legend">
+            <span class="key-command">Command and response</span>
+            <span class="key-telemetry">Telemetry</span>
+            <span class="key-optional">Optional refinement</span>
+          </div>
+          <svg class="system-diagram" viewBox="0 0 1120 404" role="img" aria-labelledby="diagram-title diagram-desc" xmlns="http://www.w3.org/2000/svg">
+            <title id="diagram-title">HyShield command and telemetry paths</title>
+            <desc id="diagram-desc">SSH and Telnet clients reach Cowrie. The local bridge sends supported commands to the Docker decoy, sanitizes the returned output, can refine selected responses using Groq, and returns the response to Cowrie. Cowrie JSON events are ingested into SQLite and reviewed in the Python SIEM.</desc>
+            <defs>
+              <pattern id="system-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#263f58" stroke-opacity=".42"/></pattern>
+              <linearGradient id="system-node" x2="0" y2="1"><stop stop-color="#1b344e"/><stop offset="1" stop-color="#101e30"/></linearGradient>
+              <marker id="command-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#78d9ff"/></marker>
+              <marker id="telemetry-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#75ddb8"/></marker>
+            </defs>
+            <rect class="system-zone" x="1" y="1" width="1118" height="402" rx="16" fill="url(#system-grid)"/>
+            <rect class="system-boundary" x="452" y="45" width="642" height="193" rx="15"/>
+            <text class="system-kicker" x="472" y="69">HYSHIELD DECOY ENVIRONMENT</text>
+            <text class="system-kicker telemetry-label" x="236" y="276">TELEMETRY PIPELINE</text>
+
+            <g class="system-lines">
+              <path class="lane-command" d="M194 129H231" marker-end="url(#command-arrow)"/>
+              <path class="lane-command" d="M407 129H476" marker-start="url(#command-arrow)" marker-end="url(#command-arrow)"/>
+              <path class="lane-command" d="M692 129H827" marker-start="url(#command-arrow)" marker-end="url(#command-arrow)"/>
+              <path class="lane-optional" d="M584 165V201H826"/>
+              <path class="lane-telemetry" d="M319 166V290" marker-end="url(#telemetry-arrow)"/>
+              <path class="lane-telemetry" d="M407 331H476" marker-end="url(#telemetry-arrow)"/>
+              <path class="lane-telemetry" d="M692 331H827" marker-end="url(#telemetry-arrow)"/>
             </g>
-            <g class="diagram-packets" aria-hidden="true">
-              <path d="M158 58H194"/><path d="M368 58H404"/><path d="M282 85V236"/>
+            <g class="system-packets" aria-hidden="true"><path d="M692 129H827"/><path class="telemetry-packet" d="M319 168V286M695 331H823"/></g>
+
+            <g class="system-nodes">
+              <rect x="24" y="92" width="170" height="74" rx="11"/><text x="40" y="121">SSH / Telnet</text><text class="node-detail" x="40" y="145">Inbound sessions</text>
+              <rect x="231" y="92" width="176" height="74" rx="11"/><text x="247" y="121">Cowrie</text><text class="node-detail" x="247" y="145">Session and event capture</text>
+              <rect x="476" y="92" width="216" height="74" rx="11"/><text x="493" y="121">Local bridge</text><text class="node-detail" x="493" y="145">Dispatch and sanitize output</text>
+              <rect x="827" y="92" width="240" height="74" rx="11"/><text x="844" y="121">Docker executor</text><text class="node-detail" x="844" y="145">Supported decoy commands</text>
+              <rect class="system-optional-node" x="827" y="181" width="240" height="42" rx="8"/><text class="node-detail optional-label" x="844" y="207">Groq · selected output only</text>
+              <rect x="231" y="290" width="176" height="82" rx="11"/><text x="247" y="322">Cowrie JSON</text><text class="node-detail" x="247" y="347">Raw event stream</text>
+              <rect x="476" y="290" width="216" height="82" rx="11"/><text x="493" y="322">SIEM ingestor</text><text class="node-detail" x="493" y="347">Normalize and store in SQLite</text>
+              <rect x="827" y="290" width="240" height="82" rx="11"/><text x="844" y="322">Python SIEM</text><text class="node-detail" x="844" y="347">Sessions, alerts and reports</text>
             </g>
-            <g class="diagram-nodes">
-              <rect x="10" y="30" width="148" height="56" rx="10"/><text x="84" y="64">SSH / Telnet</text>
-              <rect x="194" y="30" width="174" height="56" rx="10"/><text x="281" y="64">Cowrie</text>
-              <rect x="404" y="30" width="146" height="56" rx="10"/><text x="477" y="55"><tspan x="477">Docker</tspan><tspan x="477" dy="21">executor</tspan></text>
-              <rect class="optional-node" x="394" y="149" width="156" height="64" rx="10"/><text x="472" y="176"><tspan x="472">Optional AI</tspan><tspan x="472" dy="21">refinement</tspan></text>
-              <rect x="194" y="236" width="174" height="56" rx="10"/><text x="281" y="271">Python SIEM</text>
-            </g>
-            <text class="diagram-label" x="265" y="168" text-anchor="end">Cowrie JSON</text>
           </svg>
-          <figcaption>Docker handles the command path. The SIEM receives Cowrie telemetry through a separate log ingestion path.</figcaption>
+          <div class="system-mobile">
+            <section><h3>Command and response</h3><ol><li><b>SSH / Telnet</b><span>Inbound sessions</span></li><li><b>Cowrie</b><span>Session and event capture</span></li><li><b>Local bridge and Docker executor</b><span>Dispatch supported commands and sanitize returned output</span></li></ol><p class="mobile-optional">Optional Groq refinement for selected responses.</p></section>
+            <section><h3>Telemetry</h3><ol><li><b>Cowrie JSON</b><span>Raw event stream</span></li><li><b>SIEM ingestor</b><span>Normalize and store in SQLite</span></li><li><b>Python SIEM</b><span>Sessions, alerts and reports</span></li></ol></section>
+          </div>
+          <figcaption>The bridge returns command output to Cowrie. The SIEM reads Cowrie’s JSON log independently of the command path.</figcaption>
         </figure>
       </div>
     </section>
