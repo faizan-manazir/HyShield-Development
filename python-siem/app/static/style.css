@@ -1592,3 +1592,11 @@ body[data-page="overview"] .overview-status-list b {
   body[data-page="users"] .table-wrap > table { min-width: 36rem; }
   body[data-page="audit-logs"] .table-wrap > table { min-width: 31rem; }
 }
+
+/* Session status filters and overview drill-down links. */
+.session-list-controls { display:flex; flex-direction:column; align-items:flex-start; gap:8px; min-width:0; max-width:100%; }
+.session-state { white-space:nowrap; }
+.session-state.OPEN { color:var(--green); }
+.kpi-session-link, .overview-distribution-legend a { color:inherit; }
+.kpi-session-link:hover, .overview-distribution-legend a:hover { color:var(--cyan-soft); text-decoration:underline; }
+.overview-distribution-legend span { min-width:0; overflow-wrap:break-word; }
