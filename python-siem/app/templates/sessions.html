@@ -2,29 +2,37 @@
 {% block title %}Sessions - HyShield{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div><h1>⌨ Session Investigations</h1><p class="sub">Review captured SSH interactions, trace command activity, and assess session risk. {{ sessions|length }} sessions in view.</p></div>
-  <div class="filters"><span class="lbl">Sort by:</span>
-    {% for key, label in [('LATEST', 'Latest Time'), ('THREAT', 'Highest Threat'), ('EVENTS', 'Most Events')] %}
-      <a class="pill {{ 'on' if sort == key }}" href="/sessions?sort={{ key }}">{{ label }}</a>
-    {% endfor %}
+  <div><h1>⌨ Session Investigations</h1><p class="sub">Review captured SSH interactions, trace command activity, and assess session risk. <span id="sessions-in-view">{{ sessions|length }}</span> sessions in view.</p></div>
+  <div class="session-list-controls">
+    <div class="filters" role="group" aria-label="Filter by session status"><span class="lbl">Status:</span>
+      {% for key, label in [('ALL', 'All'), ('OPEN', 'Open'), ('CLOSED', 'Closed')] %}
+        <a class="pill {{ 'on' if status == key }}" href="/sessions?sort={{ sort }}&amp;status={{ key }}"{% if status == key %} aria-current="true"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </div>
+    <div class="filters" role="group" aria-label="Sort sessions"><span class="lbl">Sort by:</span>
+      {% for key, label in [('LATEST', 'Latest Time'), ('THREAT', 'Highest Threat'), ('EVENTS', 'Most Events')] %}
+        <a class="pill {{ 'on' if sort == key }}" href="/sessions?sort={{ key }}&amp;status={{ status }}"{% if sort == key %} aria-current="true"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </div>
   </div>
 </div>
 <div class="card tablewrap">
   <table class="small">
-    <thead><tr><th>Session ID</th><th>Source IP</th><th>Approx. origin</th><th>Risk</th><th>Threat score</th><th>Started (UTC)</th><th>Events</th><th></th></tr></thead>
-    <tbody id="sessions-body">
+    <thead><tr><th>Session ID</th><th>Source IP</th><th>Approx. origin</th><th>Status</th><th>Risk</th><th>Threat score</th><th>Started (UTC)</th><th>Events</th><th></th></tr></thead>
+    <tbody id="sessions-body" data-sort="{{ sort }}" data-status="{{ status }}">
     {% for s in sessions %}
       <tr class="mono">
         <td><a href="/sessions/{{ s.id }}"><b>{{ s.id[:12] }}</b></a></td>
         <td><a href="/explorer?q={{ s.src_ip }}">{{ s.src_ip }}</a></td>
         <td>{{ s.location.flag }} <b style="color:#e5e7eb">{{ s.location.city }}</b>, {{ s.location.countryCode }}</td>
+        <td><span class="badge session-state {{ 'CLOSED' if s.is_closed else 'OPEN' }}">{{ 'Closed' if s.is_closed else 'Open' }}</span></td>
         <td>{{ risk(s.riskLevel) }}</td>
         <td><b style="color:#d1d5db">{{ s.threatScore }}</b><span class="muted">/100</span></td>
         <td>{{ s.start_time|dt }}</td>
         <td><span class="tag" style="color:#d1d5db;background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1)">{{ s.eventCount }}</span></td>
         <td><a href="/sessions/{{ s.id }}">Open investigation →</a></td>
       </tr>
-    {% else %}<tr><td colspan="8" class="empty">No sessions to review yet. Captured SSH sessions will appear here after ingestion.</td></tr>{% endfor %}
+    {% else %}<tr><td colspan="9" class="empty">No matching sessions.</td></tr>{% endfor %}
     </tbody>
   </table>
 </div>
