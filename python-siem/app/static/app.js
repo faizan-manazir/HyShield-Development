@@ -120,12 +120,20 @@
   async function updateOverview() {
     const data = await getJSON('/api/overview/refresh');
     text('#metric-total-events', Number(data.metrics.totalEvents).toLocaleString());
-    text('#metric-active-sessions', data.metrics.activeSessions);
+    text('#metric-active-sessions', Number(data.metrics.activeSessions).toLocaleString());
     if (data.metrics.totalSessions != null) {
       text('#metric-total-sessions', Number(data.metrics.totalSessions).toLocaleString());
     }
     text('#metric-unique-actors', data.metrics.uniqueActors);
     text('#metric-open-alerts', data.metrics.openAlerts);
+    // The legend uses the same category counts as the returned donut SVG.
+    if (Array.isArray(data.categories)) {
+      for (const category of data.categories) {
+        if (['AUTH', 'CMD', 'SESS', 'INFO'].includes(category.name)) {
+          text(`#metric-category-${category.name}`, Number(category.value).toLocaleString());
+        }
+      }
+    }
     // Replace chart SVGs only; surrounding panels, scroll, and page state persist.
     const timeline = document.querySelector('#overview-timeline');
     const donut = document.querySelector('#overview-donut');
@@ -452,23 +460,27 @@
     body.replaceChildren(fragment); text('#explorer-event-count',events.length);
   }
   async function updateSessions() {
-    const sort = new URLSearchParams(location.search).get('sort') || 'LATEST';
-    const sessions = await getJSON(`/api/sessions?sort=${encodeURIComponent(sort)}`);
-    const body = document.querySelector('#sessions-body'); if(!body || !Array.isArray(sessions)) return;
+    const body = document.querySelector('#sessions-body');
+    if (!body) return;
+    const params = new URLSearchParams({sort: body.dataset.sort || 'LATEST', status: body.dataset.status || 'ALL'});
+    const sessions = await getJSON(`/api/sessions?${params}`);
+    if (!Array.isArray(sessions)) return;
     const fragment=document.createDocumentFragment();
     sessions.forEach((s)=>{
       const tr=make('tr','mono');
       let td=make('td'); addLink(td,`/sessions/${encodeURIComponent(s.id)}`,s.id.slice(0,12)); tr.append(td);
       td=make('td'); addLink(td,`/explorer?q=${encodeURIComponent(s.src_ip)}`,s.src_ip); tr.append(td);
       cell(tr,`${s.location?.flag || ''} ${s.location?.city || 'Unknown'}, ${s.location?.countryCode || '—'}`);
+      const status=make('td'); status.append(make('span', `badge session-state ${s.is_closed ? 'CLOSED' : 'OPEN'}`, s.is_closed ? 'Closed' : 'Open')); tr.append(status);
       const risk=make('td');risk.append(make('span',`badge ${s.riskLevel || 'LOW'}`,s.riskLevel || 'LOW'));tr.append(risk);
       cell(tr,s.threatScore ?? 0); cell(tr,s.start_time ? new Date(s.start_time).toISOString().replace('T',' ').slice(0,19) : '-');
       const count=make('td');count.append(make('span','tag',s.eventCount ?? 0));tr.append(count);
       td=make('td');addLink(td,`/sessions/${encodeURIComponent(s.id)}`,'Open investigation →');tr.append(td);
       fragment.append(tr);
     });
-    if(!sessions.length){const tr=make('tr');const td=make('td','empty','No sessions to review yet.');td.colSpan=8;tr.append(td);fragment.append(tr);}
+    if(!sessions.length){const tr=make('tr');const td=make('td','empty','No matching sessions.');td.colSpan=9;tr.append(td);fragment.append(tr);}
     body.replaceChildren(fragment);
+    text('#sessions-in-view', sessions.length);
   }
   async function refreshData() {
     if (refreshing || document.hidden || !navigator.onLine) return;
