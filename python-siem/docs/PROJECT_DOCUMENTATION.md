@@ -300,6 +300,8 @@ Event Explorer applies category and text filters in the database query before li
 
 The dashboard shares Jinja navigation, the HyShield shield and favicon, and light and dark appearance modes. Security Overview uses larger metrics and panel headings. On mobile, User Management and Audit Logs allow horizontal scrolling inside their table containers.
 
+The **Open Sessions** overview card counts rows in `sessions` where `is_closed = 0`; a Cowrie `cowrie.session.closed` event marks the session closed. Authentication is not required for a connection to count. The card also shows **Total captured**, the count of all retained session records, open or closed. These metrics update with the overview refresh. Missing disconnect events can leave stale records marked open, so this is not a direct socket count. The API retains the `activeSessions` key for compatibility and adds `totalSessions`.
+
 A session detail page shows a timeline, captured command activity and separate Access, Activity, Execution and Intent scores. A connection can appear in the timeline even when Cowrie recorded no interactive shell commands for that session.
 
 ### Standalone HTML reports
