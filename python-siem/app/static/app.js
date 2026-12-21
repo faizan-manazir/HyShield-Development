@@ -3,6 +3,30 @@
   // Read the current page before any page-specific handlers use it.
   const page = document.body.dataset.page;
 
+  // Keep navigation visible without JavaScript; collapse it only on phones.
+  const menu = document.querySelector(".dashboard-menu-toggle");
+  if (menu) {
+    const sidebar = menu.closest(".sidebar");
+    const mobile = window.matchMedia("(max-width: 720px)");
+    const changeMenu = (open) => {
+      menu.setAttribute("aria-expanded", String(open));
+      sidebar.classList.toggle("mobile-menu-closed", !open);
+    };
+    const syncMenu = () => {
+      menu.hidden = !mobile.matches;
+      changeMenu(!mobile.matches);
+    };
+    menu.addEventListener("click", () => changeMenu(menu.getAttribute("aria-expanded") !== "true"));
+    sidebar.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && mobile.matches && menu.getAttribute("aria-expanded") === "true") {
+        changeMenu(false);
+        menu.focus();
+      }
+    });
+    mobile.addEventListener("change", syncMenu);
+    syncMenu();
+  }
+
   // Keep page navigation immediate to avoid a fade-out/reload flicker.
   window.addEventListener('pageshow', () => {
     document.querySelector('.wrap')?.classList.remove('page-leaving');

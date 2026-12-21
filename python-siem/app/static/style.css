@@ -1519,3 +1519,39 @@ body[data-page="overview"] .overview-status-list b {
   .kpi-bottom { flex-wrap: wrap; }
   .overview-card-heading { flex-wrap: wrap; }
 }
+
+/* Keep the dashboard usable on narrow screens without clipping page content. */
+.dashboard-menu-toggle[hidden], .mobile-matrix-hint { display: none; }
+
+@media (max-width: 720px) {
+  .sidebar { position: relative; }
+  .sidebar .brand { padding-inline-end: 94px; }
+  .sidebar .brand small { overflow-wrap: anywhere; }
+  .dashboard-menu-toggle:not([hidden]) {
+    display: inline-flex;
+    position: absolute;
+    top: 15px;
+    right: 14px;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .sidebar.mobile-menu-closed nav,
+  .sidebar.mobile-menu-closed .sidebar-footer { display: none; }
+
+  .sidebar a.nav { min-height: 44px; }
+  .topbar-context { display: none; }
+  .topbar-actions .topbar-search kbd { display: none; }
+
+  .admin-table { overflow-x: auto; max-width: 100%; }
+  .admin-table :is(th, td) { padding-inline: 10px; }
+  .settings-card :is(code, .hint) { overflow-wrap: anywhere; }
+  .settings-card input { max-width: 100%; }
+
+  .mobile-matrix-hint { display: block; }
+  .matrix { scroll-snap-type: x proximity; }
+  .matrix > .tactic { width: min(82%, 238px); scroll-snap-align: start; }
+
+  .searchbar { grid-template-columns: minmax(0, 1fr); }
+  .searchbar :is(input, select, button, .btn) { min-width: 0; min-height: 44px; }
+}

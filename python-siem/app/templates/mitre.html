@@ -4,7 +4,8 @@
 <div class="page-head">
   <div><h1>🎯 MITRE ATT&amp;CK Coverage</h1><p class="sub">Explore tactics and techniques associated with observed honeypot activity. Select a technique to inspect the matching events.</p></div>
 </div>
-<div class="matrix">
+<p class="hint mobile-matrix-hint">Scroll across to see more tactics.</p>
+<div class="matrix" tabindex="0" role="region" aria-label="MITRE ATT&amp;CK tactics">
   {% for tactic in tactics %}
   <div class="tactic">
     <div class="th">{{ tactic.name }}</div>
