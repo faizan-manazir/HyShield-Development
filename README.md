@@ -3,7 +3,10 @@
 **HyShield — Hybrid AI-Driven SSH Honeypot Framework with Dockerized Command Execution** is a defensive cybersecurity research platform that captures SSH honeypot activity, provides an isolated environment for command interaction, and turns collected telemetry into searchable security-investigation data.
 
 **Live deployment:** [https://hyshield.tech](https://hyshield.tech)  
-The root page is the public project homepage. Use **SIEM sign in** to access the authenticated monitoring dashboard.
+The root page introduces the project. **SIEM sign in** opens the authenticated dashboard.
+
+- [Deployment guide](docs/DEPLOYMENT.md) and [operations guide](docs/OPERATIONS.md) cover the full platform.
+- [SIEM dashboard README](python-siem/README.md) and [dashboard technical guide](python-siem/docs/PROJECT_DOCUMENTATION.md) cover the analyst interface, access, ingestion and report exports.
 
 > **Authorized research only.** Deploy this platform only on systems and networks you own or are explicitly authorized to monitor. A honeypot is an exposed decoy and must be isolated from production infrastructure.
 
@@ -25,28 +28,9 @@ The purpose is to study attacker behavior, preserve useful telemetry and support
 ### High-level data flow
 
 ```text
-       Remote SSH/Telnet client
-                  |
-                  v
-          Cowrie honeypot
-                  |
-          HyShield integration
-                  |
-          Local bridge service
-                  |
-          Docker command executor
-                  |
-             fake-ubuntu
-                  |
-       Cowrie JSON-lines telemetry
-                  |
-          Python SIEM ingestor
-                  |
-             SQLite store
-                  |
-       FastAPI + Jinja dashboard
-                  |
-             Analyst
+Remote SSH/Telnet client → Cowrie
+Cowrie → Local bridge → Docker executor → fake-ubuntu (when configured)
+Cowrie → JSON-lines logs → SIEM ingestor → SQLite → FastAPI dashboard
 ```
 
 The bridge, Docker executor, sanitizer and optional AI-refinement code are separate integration components. The precise command path is determined by the active Cowrie protocol/backend configuration; do not assume that every Cowrie command is executed through the bridge or that the optional AI refiner handles every command.
@@ -80,61 +64,13 @@ The SIEM reads the configured Cowrie JSON-lines log, processes new records and p
 - Optional Groq-backed AI response refinement for selected commands.
 - Cowrie JSON-lines telemetry for subsequent analysis.
 
-### Python SIEM dashboard
+### Public homepage and monitoring
 
-- Security overview and activity summaries.
-- Live activity view.
-- Event explorer and filtering.
-- Session investigation and timelines.
-- Actor/source-IP activity summaries.
-- Alert review and triage.
-- Selected MITRE ATT&CK mappings.
-- Threat-map visualization using approximate IP geolocation when enabled.
-- Role-based access and user management.
-- Administrative/authentication audit history.
-- System settings.
-- Standalone HTML report export.
+The public homepage presents the project, architecture, technology and research. Its example SSH terminal illustrates how a Cowrie command appears as a SIEM event. The homepage uses [home.html](python-siem/app/templates/home.html) and [home.css](python-siem/app/static/home.css).
 
-### Web interface
+## 4. SIEM documentation
 
-- The responsive public homepage introduces the platform, architecture, technology and research. Its example SSH terminal illustrates how a Cowrie command appears as a SIEM event.
-- The HyShield shield appears on the homepage and in the dashboard sidebar. The homepage, dashboard, sign-in and initial-setup pages share the same browser favicon.
-- Security Overview uses larger metric values and panel headings, with stronger contrast for alert descriptions, status labels and map legends. Shared dashboard styles improve navigation, table readability and visible keyboard focus. Light and dark appearance modes remain available.
-
-The homepage uses [home.html](python-siem/app/templates/home.html) and [home.css](python-siem/app/static/home.css). Dashboard pages share [base.html](python-siem/app/templates/base.html) and [style.css](python-siem/app/static/style.css). Both stylesheets are served directly by the app.
-
-### Roles
-
-The application includes server-side role controls for:
-
-- **Super Admin:** administrative access, user management and system configuration.
-- **Security Analyst:** security investigation and permitted alert-management actions.
-- **Read-Only Auditor:** read-only access to permitted investigation and audit information.
-
-The exact permissions are enforced by the application; hiding a navigation link is not a substitute for server-side authorization.
-
-## 4. SIEM pages and routes
-
-| Route | Purpose |
-|---|---|
-| `/` | Public HyShield homepage in the deployed application |
-| `/login` | SIEM sign-in |
-| `/setup` | Initial administrator setup when no users exist |
-| `/dashboard` | Authenticated security overview |
-| `/live` | Recent honeypot activity |
-| `/geomap` | Approximate source-IP activity map |
-| `/mitre` | Selected MITRE ATT&CK associations |
-| `/alerts` | Alert triage |
-| `/explorer` | Event exploration and filtering |
-| `/actors` | Actor/source-IP summaries |
-| `/sessions` | Session list and investigation |
-| `/settings` | System settings |
-| `/users` | User administration for authorized roles |
-| `/audit-logs` | Administrative and authentication audit records |
-| `/reports/export.html` | Downloadable standalone HTML report |
-| `/docs` | FastAPI OpenAPI documentation, subject to application access controls |
-
-The homepage is public. SIEM pages require authentication according to the application's route and role controls.
+Use the [dashboard guide](python-siem/README.md) for analyst workflows, supported routes, role permissions, mobile behavior and HTML reports.
 
 ## 5. Technology stack
 
