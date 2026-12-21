@@ -1356,3 +1356,59 @@ body[data-theme="light"] .settings-note {
   background: #f8fafc;
   color: #334155;
 }
+
+/* Dashboard readability in both appearance modes. */
+body[data-page] {
+  --dashboard-secondary-text: #b4c6dc;
+  --dashboard-focus-ring: #79d9ff;
+}
+
+body[data-page][data-theme="light"] {
+  --dashboard-secondary-text: #475569;
+  --dashboard-focus-ring: #075985;
+}
+
+body[data-page] .sidebar a.nav {
+  font-weight: 600;
+}
+
+body[data-page] .topbar-search {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+body[data-page] .shell :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--dashboard-focus-ring);
+  outline-offset: 2px;
+}
+
+body[data-page="overview"] .kpi-number {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+body[data-page="overview"] .kpi-foot {
+  font-weight: 500;
+  white-space: normal;
+}
+
+body[data-page="overview"] .overview-card-heading h3 {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+body[data-page="overview"] .overview-card-heading > a {
+  font-weight: 600;
+}
+
+body[data-page="overview"] :is(.kpi-foot, .overview-card-heading p, .priority-copy p, .overview-map-legend) {
+  color: var(--dashboard-secondary-text);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+body[data-page="overview"] .overview-map-legend {
+  flex-wrap: wrap;
+  column-gap: 12px;
+  row-gap: 4px;
+}
