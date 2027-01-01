@@ -220,12 +220,23 @@ class V2(unittest.TestCase):
             self.assertEqual(cti.status_label("otx","1.1.1.1",{}),"Pending")
             page=self.client.get("/intelligence").text
             self.assertIn("0/1 public IPs enriched",page)
-            self.assertIn("1 failed",page)
+            self.assertIn("<strong>1</strong> failed",page)
+            self.assertIn('class="cti-progress-bar" value="0" max="1"',page)
             # The authentication pause must expire; a new attempt succeeds with a valid key.
             with patch.object(cti,"fetch",return_value={"pulses":0}):
                 self.assertTrue(cti._attempt("otx",self.ip,now+cti.AUTH_RETRY+1))
             state=next(p for p in cti.provider_status(include_progress=True) if p["id"]=="otx")
             self.assertEqual((state["enriched"],state["failed"]),(1,0))
+
+    def test_cti_older_provider_context(self):
+        from app.main import templates
+        page=templates.env.get_template("intelligence.html").render(
+            page="intelligence", refresh=0, current_user={"username":"test","role":"super_admin"},
+            role_labels={}, sources=[], providers=[{"id":"abuseipdb","name":"AbuseIPDB",
+                           "enabled":True,"used":27,"limit":200}])
+        self.assertIn("Enrichment progress is unavailable",page)
+        self.assertNotIn("<progress",page)
+        self.assertNotIn("/ public IPs enriched",page)
 
     def test_cti_pacing(self):
         worker=cti.Worker()
