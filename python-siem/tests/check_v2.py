@@ -67,13 +67,18 @@ class V2(unittest.TestCase):
     def test_workspace_navigation(self):
         dashboard = self.client.get("/dashboard").text
         nav = re.search(r'<nav id="dashboard-nav"[^>]*>(.*?)</nav>', dashboard, re.S).group(1)
-        self.assertEqual(nav.count('class="nav '), 6)
+        self.assertEqual(nav.count('class="nav '), 7)
+        self.assertIn('href="/geomap"',nav)
         self.assertNotIn('href="/actors"', nav)
         countries = self.client.get("/countries").text
         tabs = re.search(r'<nav class="workspace-tabs"[^>]*>(.*?)</nav>', countries, re.S).group(1)
         self.assertIn('href="/actors"', tabs)
         self.assertIn('href="/analytics?tab=iocs"', tabs)
         self.assertNotIn('href="/sessions"', tabs)
+        self.assertNotIn('href="/geomap"', tabs)
+        geomap = self.client.get('/geomap').text
+        self.assertIn('href="/geomap" aria-current="location"',geomap)
+        self.assertNotIn('class="workspace-tabs"',geomap)
         self.assertIn('aria-current="page">Countries', tabs)
         explorer = self.client.get("/explorer").text
         self.assertIn('aria-current="page">Event Explorer', explorer)
@@ -103,6 +108,25 @@ class V2(unittest.TestCase):
         old=self.client.get("/explorer?q=wget&source_ip=8.8.8.8").text
         self.assertIn('Fixed source: 8.8.8.8',old)
         self.assertIn('name="source_ip" value="8.8.8.8"',old)
+
+    def test_explorer_handles_older_context_and_malformed_mitre(self):
+        from app.main import templates
+        page = templates.env.get_template("explorer.html").render(
+            page="explorer", refresh=0, current_user={"username":"test","role":"super_admin"},
+            role_labels={}, events=[], q="", category="ALL", days=0, source_ip="", auto=0,
+            page_number=1, has_next=False, filter_query="")
+        self.assertIn("All fields",page)
+        conn=db.connect()
+        old=conn.execute("SELECT summary FROM sessions WHERE session_id='v2-0'").fetchone()[0]
+        try:
+            conn.execute("UPDATE sessions SET summary=? WHERE session_id='v2-0'",(json.dumps({"mitre":[None,{},{"id":"T1082"}]}),))
+            conn.commit()
+            self.assertEqual(self.client.get("/explorer").status_code,200)
+            self.assertEqual(self.client.get("/api/events").status_code,200)
+        finally:
+            conn.execute("UPDATE sessions SET summary=? WHERE session_id='v2-0'",(old,))
+            conn.commit()
+            conn.close()
 
     def test_watch_roles(self):
         self.assertEqual(self.client.post("/actors/8.8.8.8/watch",data={"watch":"1"},follow_redirects=False).status_code,303)

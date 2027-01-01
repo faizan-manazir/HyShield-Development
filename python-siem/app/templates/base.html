@@ -11,7 +11,7 @@
 <body data-page="{{ page }}" data-refresh="{{ refresh|default(0) }}">
 {% set monitoring = [('live','/live','Live Activity'), ('alerts','/alerts','Alerts')] %}
 {% set intel = [('countries','/countries','Countries'), ('actors','/actors','Source IPs'),
-                ('geomap','/geomap','Threat Map'), ('intelligence','/intelligence','IP Reputation'),
+                ('intelligence','/intelligence','IP Reputation'),
                 ('analytics-iocs','/analytics?tab=iocs','IOC Database'), ('mitre','/mitre','MITRE ATT&CK')] %}
 {% set investigation = [('explorer','/explorer','Event Explorer'), ('sessions','/sessions','Sessions'),
                         ('analytics-commands','/analytics?tab=commands','Commands'),
@@ -28,6 +28,7 @@
     ('overview','/dashboard','🛡','Overview', [('overview','/dashboard','Overview')]),
     ('monitoring','/live','◉','Monitoring', monitoring),
     ('intel','/countries','🌐','Threat Intelligence', intel),
+    ('map','/geomap','🗺','Threat Map', [('geomap','/geomap','Threat Map')]),
     ('investigation','/explorer','⌕','Investigation', investigation),
     ('reports','/reports','▤','Reports', reports),
     ('system','/sensor-health','⚙','System', system)

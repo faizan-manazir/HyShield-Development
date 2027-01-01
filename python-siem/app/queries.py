@@ -129,7 +129,7 @@ def events(limit=500, q="", category="ALL", offset=0, since=None, source_ip=None
     if category not in {"ALL", "AUTH", "CMD", "SESS", "INFO"}:
         category = "ALL"
 
-    sql = """SELECT r.id, r.session_id, r.timestamp, r.eventid, r.payload, s.summary
+    sql = """SELECT r.id, r.session_id, r.timestamp, r.eventid, r.payload, s.summary, s.src_ip AS source_ip
              FROM raw_events r LEFT JOIN sessions s ON s.session_id = r.session_id"""
     conditions, args = [], []
     category_sql = """CASE
@@ -187,10 +187,13 @@ def events(limit=500, q="", category="ALL", offset=0, since=None, source_ip=None
         sid = r["session_id"]
         if sid not in mitre_by_session:
             tags = db.jload(r["summary"]).get("mitre", [])
+            if not isinstance(tags, list):
+                tags = []
             mitre_by_session[sid] = " | ".join(
-                f"{m['id']} {m['name']} {m['tactic']}" for m in tags)
+                f"{m.get('id', '')} {m.get('name', '')} {m.get('tactic', '')}".strip()
+                for m in tags if isinstance(m, dict) and m.get("id"))
         e = db.jload(r["payload"])
-        e.update(id=r["id"], session=sid,
+        e.update(id=r["id"], session=sid, src_ip=e.get("src_ip") or r["source_ip"],
                  timestamp=r["timestamp"] or e.get("timestamp"),
                  eventid=r["eventid"] or e.get("eventid"),
                  mitre_context=mitre_by_session[sid],

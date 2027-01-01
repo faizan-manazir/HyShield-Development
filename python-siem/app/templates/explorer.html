@@ -23,6 +23,10 @@
 </div>
 {% endmacro %}
 {% block content %}
+{# A running server may briefly serve newer templates after a git pull. Avoid a 500
+   during that window; a process restart is still required for field search. #}
+{% set search_fields = search_fields|default({'ALL': 'All fields'}) %}
+{% set field = field|default('ALL') %}
 <div class="page-head">
   <div><h1>🔍 Event Explorer</h1>
     <p class="sub">Search captured telemetry. Showing <span id="explorer-event-count">{{ events|length }}</span> events.</p></div>
