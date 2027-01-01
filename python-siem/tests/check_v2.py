@@ -172,7 +172,13 @@ class V2(unittest.TestCase):
 
     def test_watch_roles(self):
         self.assertEqual(self.client.post("/actors/8.8.8.8/watch",data={"watch":"1"},follow_redirects=False).status_code,303)
-        self.assertIn("8.8.8.8",self.client.get("/actors?watched=1").text)
+        all_sources=self.client.get("/actors").text
+        watched_sources=self.client.get("/actors?watched=1").text
+        self.assertIn('type="checkbox" role="switch" name="watched" value="1"',all_sources)
+        self.assertNotIn('name="watched" value="1" checked',all_sources)
+        self.assertIn('name="watched" value="1" checked',watched_sources)
+        self.assertIn("8.8.8.8",watched_sources)
+        self.assertNotIn("192.0.2.1</a>",watched_sources)
         auditor=auth.create_user("v2-auditor","Testing-Strong-Password!","auditor")
         self.client.cookies.set(auth.COOKIE_NAME,auth.make_session(auditor))
         self.assertEqual(self.client.post("/actors/8.8.8.8/watch",data={"watch":"0"}).status_code,403)

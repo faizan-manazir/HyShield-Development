@@ -9,7 +9,11 @@
   <select name="risk" aria-label="Local risk"><option value="">All risk levels</option>{% for k in ['LOW','MEDIUM','HIGH','CRITICAL'] %}<option value="{{ k }}" {{ 'selected' if f.risk == k }}>{{ k }}</option>{% endfor %}</select>
   <select name="sort" aria-label="Sort">{% for k,label in [('EVENTS','Most events'),('SESSIONS','Most sessions'),('RISK','Highest local risk'),('REPUTATION','Highest abuse score'),('LATEST','Most recent')] %}<option value="{{ k }}" {{ 'selected' if f.sort == k }}>{{ label }}</option>{% endfor %}</select>
   <select name="days" aria-label="Date range">{% for k,label in [(0,'All retained'),(1,'Last 24 hours'),(7,'Last 7 days'),(30,'Last 30 days'),(90,'Last 90 days')] %}<option value="{{ k }}" {{ 'selected' if f.days == k }}>{{ label }}</option>{% endfor %}</select>
-  <label class="intel-check"><input type="checkbox" name="watched" value="1" {{ 'checked' if f.watched }}> Watchlist only</label>
+  <label class="watchlist-toggle">
+    <input type="checkbox" role="switch" name="watched" value="1" {{ 'checked' if f.watched }}>
+    <span class="watchlist-track" aria-hidden="true"></span>
+    <span class="watchlist-copy">Watchlist only</span>
+  </label>
   <button type="submit" class="btn primary">Apply</button><a class="btn" href="/actors">Clear</a>
 </form>
 <div class="card tablewrap"><table class="small"><thead><tr><th>Source IP</th><th>Estimated country</th><th>Network / ASN</th><th>Sessions</th><th>Events</th><th>Local risk</th><th>AbuseIPDB</th><th>Last seen (UTC)</th></tr></thead><tbody>

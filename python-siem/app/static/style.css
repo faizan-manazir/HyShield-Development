@@ -1604,7 +1604,43 @@ body[data-page="overview"] .overview-status-list b {
 /* HyShield intelligence workspace */
 .intel-filter {flex-wrap:wrap;gap:10px;margin-bottom:18px}
 .intel-filter input:not([type=checkbox]), .intel-filter select {min-width:125px;flex:1}
-.intel-check {display:flex;align-items:center;gap:7px;font-size:13px;white-space:nowrap}
+/* Compact watchlist switch: keep the native input and isolate it from searchbar sizing. */
+.watchlist-toggle {
+  position:relative; display:inline-flex; flex:0 0 auto; align-items:center; justify-content:flex-start;
+  gap:10px; min-height:44px; padding:8px 12px; border:1px solid rgba(148,172,204,.16);
+  border-radius:8px; background:rgba(20,33,51,.8); color:#a9bbd0;
+  font-size:12px; font-weight:600; white-space:nowrap; cursor:pointer;
+  transition:background .16s ease,border-color .16s ease;
+}
+.searchbar .watchlist-toggle input {
+  position:absolute; opacity:0; flex:none; width:1px; height:1px;
+  min-width:0; min-height:0; margin:0; padding:0;
+}
+.watchlist-track {
+  display:block; position:relative; flex:none; width:36px; height:20px; border-radius:999px;
+  border:1px solid #536781; background:#26374c;
+  transition:background .16s ease,border-color .16s ease;
+}
+.watchlist-track::after {
+  content:""; position:absolute; top:3px; left:3px; width:12px; height:12px;
+  border-radius:50%; background:#c4d1e0; box-shadow:0 1px 3px rgba(0,0,0,.3);
+  transition:transform .16s ease,background .16s ease;
+}
+.watchlist-toggle:hover {border-color:rgba(103,230,243,.38);color:#e5f5ff}
+.watchlist-toggle:has(input:checked) {border-color:rgba(103,230,243,.4);background:rgba(6,182,212,.09)}
+.watchlist-toggle input:checked + .watchlist-track {background:#087f98;border-color:#22d3ee}
+.watchlist-toggle input:checked + .watchlist-track::after {transform:translateX(16px);background:#fff}
+.watchlist-toggle input:checked ~ .watchlist-copy {color:#baf6fc}
+.watchlist-toggle:has(input:focus-visible) {outline:2px solid #67e6f3;outline-offset:3px}
+@media (prefers-reduced-motion:reduce) {
+  .watchlist-toggle,.watchlist-track,.watchlist-track::after {transition:none}
+}
+@media (forced-colors:active) {
+  .watchlist-track {border:1px solid ButtonText;background:Canvas}
+  .watchlist-track::after {background:ButtonText}
+  .watchlist-toggle input:checked + .watchlist-track {background:Highlight;border-color:Highlight}
+  .watchlist-toggle input:checked + .watchlist-track::after {background:HighlightText}
+}
 .intel-pagination {display:flex;gap:12px;justify-content:center;align-items:center;margin:18px 0;color:var(--muted)}
 .intel-actions {display:flex;flex-wrap:wrap;gap:9px}
 .intel-provider {border-top:1px solid rgba(148,163,184,.18);padding:12px 0}
