@@ -5,12 +5,41 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}HyShield SIEM{% endblock %}</title>
   <link rel="icon" type="image/png" sizes="32x32" href="/static/hyshield-favicon.png">
-  <link rel="stylesheet" href="/static/style.css?v=33">
+  <link rel="stylesheet" href="/static/style.css?v=34">
   <meta name="theme-color" content="#0a1320">
 </head>
 <body data-page="{{ page }}" data-refresh="{{ refresh|default(0) }}">
-{% macro nav(key, href, icon, label) -%}
-  <a class="nav {{ 'active' if page == key }}" href="{{ href }}"><span>{{ icon }}</span>{{ label }}</a>
+{% set monitoring = [('live','/live','Live Activity'), ('alerts','/alerts','Alerts')] %}
+{% set intel = [('countries','/countries','Countries'), ('actors','/actors','Source IPs'),
+                ('geomap','/geomap','Threat Map'), ('intelligence','/intelligence','IP Reputation'),
+                ('analytics-iocs','/analytics?tab=iocs','IOC Database'), ('mitre','/mitre','MITRE ATT&CK')] %}
+{% set investigation = [('explorer','/explorer','Event Explorer'), ('sessions','/sessions','Sessions'),
+                        ('analytics-commands','/analytics?tab=commands','Commands'),
+                        ('analytics-credentials','/analytics?tab=credentials','Credentials'),
+                        ('analytics-clients','/analytics?tab=clients','SSH Clients')] %}
+{% set reports = [('reports','/reports','Report Exports'), ('reports-custom','/reports/custom','Custom Report')] %}
+{% set system = [('sensor-health','/sensor-health','Sensor Health')] %}
+{% if current_user and current_user.role == 'super_admin' %}
+  {% set system = system + [('users','/users','User Management'), ('audit-logs','/audit-logs','Audit Logs'), ('settings','/settings','Settings')] %}
+{% elif current_user and current_user.role == 'auditor' %}
+  {% set system = system + [('audit-logs','/audit-logs','Audit Logs')] %}
+{% endif %}
+{% set workspaces = [
+    ('overview','/dashboard','🛡','Overview', [('overview','/dashboard','Overview')]),
+    ('monitoring','/live','◉','Monitoring', monitoring),
+    ('intel','/countries','🌐','Threat Intelligence', intel),
+    ('investigation','/explorer','⌕','Investigation', investigation),
+    ('reports','/reports','▤','Reports', reports),
+    ('system','/sensor-health','⚙','System', system)
+] %}
+{% set active = namespace(key='overview', name='Overview', tabs=[]) %}
+{% for key, href, icon, label, tabs in workspaces %}
+  {% if page in tabs|map(attribute=0)|list %}
+    {% set active.key=key %}{% set active.name=label %}{% set active.tabs=tabs %}
+  {% endif %}
+{% endfor %}
+{% macro workspace_link(key, href, icon, label) -%}
+  <a class="nav {{ 'active' if active.key == key }}" href="{{ href }}"{% if active.key == key %} aria-current="location"{% endif %}><span aria-hidden="true">{{ icon }}</span>{{ label }}</a>
 {%- endmacro %}
 {% macro risk(level) -%}<span class="badge {{ level or 'LOW' }}">{{ level or 'LOW' }}</span>{%- endmacro %}
 
@@ -23,54 +52,38 @@
     <button class="dashboard-menu-toggle btn" type="button" hidden aria-expanded="false" aria-controls="dashboard-nav dashboard-admin-nav">
       Menu
     </button>
-    <nav id="dashboard-nav" aria-label="Dashboard navigation">
-      <div class="nav-title">Monitoring</div>
-      {{ nav('overview', '/dashboard', '🛡', 'Security Overview') }}
-      {{ nav('live', '/live', '◉', 'Live Activity') }}
-      {{ nav('alerts', '/alerts', '⚠', 'Alerts') }}
-      <div class="nav-title">Threat Intelligence</div>
-      {{ nav('countries', '/countries', '🌐', 'Source Countries') }}
-      {{ nav('actors', '/actors', '◎', 'Source IPs') }}
-      {{ nav('geomap', '/geomap', '🗺', 'Global Threat Map') }}
-      {{ nav('intelligence', '/intelligence', '◆', 'IP Reputation') }}
-      {{ nav('analytics-iocs', '/analytics?tab=iocs', '◇', 'IOC Database') }}
-      {{ nav('mitre', '/mitre', '🎯', 'MITRE ATT&amp;CK'|safe) }}
-      <div class="nav-title">Investigation</div>
-      {{ nav('analytics-commands', '/analytics?tab=commands', '⌨', 'Command Analytics') }}
-      {{ nav('analytics-credentials', '/analytics?tab=credentials', '🔑', 'Credential Analytics') }}
-      {{ nav('analytics-clients', '/analytics?tab=clients', '◈', 'SSH Clients') }}
-      {{ nav('sessions', '/sessions', '⌁', 'Sessions') }}
-      {{ nav('explorer', '/explorer', '🔍', 'Event Explorer') }}
-      {{ nav('reports', '/reports', '▤', 'Reports') }}
-      {{ nav('sensor-health', '/sensor-health', '◉', 'Sensor Health') }}
+    <nav id="dashboard-nav" aria-label="Workspaces" class="workspace-nav">
+      {% for key, href, icon, label, tabs in workspaces %}
+        {{ workspace_link(key, href, icon, label) }}
+      {% endfor %}
     </nav>
     <div class="sidebar-footer" id="dashboard-admin-nav">
       <div class="sensor-mark"><span class="sensor-dot"></span><div><b>HONEYPOT SIEM</b><small>THREAT MONITORING</small></div></div>
-      <div class="bottom">
-        {% if current_user and current_user.role == 'super_admin' %}
-          {{ nav('users', '/users', '👤', 'User Management') }}
-          {{ nav('audit-logs', '/audit-logs', '📋', 'Audit Logs') }}
-          {{ nav('settings', '/settings', '⚙', 'System Settings') }}
-        {% elif current_user and current_user.role == 'auditor' %}
-          {{ nav('audit-logs', '/audit-logs', '📋', 'Audit Logs') }}
-        {% endif %}
-      </div>
       <div class="sidebar-version">HYSHIELD <span>•</span> DEFENSIVE MONITORING</div>
     </div>
   </aside>
   <main>
     <header class="topbar">
-      <div class="topbar-context"><span class="topbar-kicker">SECURITY OPERATIONS</span><span class="topbar-slash">/</span><span class="topbar-current">HyShield SIEM</span></div>
+      <div class="topbar-context"><span class="topbar-kicker">SECURITY OPERATIONS</span><span class="topbar-slash">/</span><span class="topbar-current">{{ active.name }}</span></div>
       <div class="topbar-actions"><span class="workspace-pill"><span class="workspace-dot"></span> COWRIE TELEMETRY</span><a class="topbar-search" href="/explorer"><span class="search-glyph">⌕</span> Search telemetry <kbd>/</kbd></a>
         {% if current_user %}<span class="user-identity"><span class="user-identity-name">{{ current_user.username }}</span><span class="role-chip role-{{ current_user.role }}">{{ role_labels.get(current_user.role, current_user.role) }}</span></span><form method="post" action="/logout"><button class="btn" type="submit">Sign out</button></form>{% endif %}
       </div>
     </header>
-    <div class="wrap">{% block content %}{% endblock %}</div>
+    <div class="wrap">
+      {% if active.tabs|length > 1 %}
+      <nav class="workspace-tabs" aria-label="{{ active.name }} pages">
+        {% for key, href, label in active.tabs %}
+          <a href="{{ href }}" class="workspace-tab {{ 'active' if page == key }}"{% if page == key %} aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+      </nav>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </div>
     <footer class="app-footer"><span>HYSHIELD SIEM <span class="footer-sep">/</span> SECURITY MONITORING</span><span>Threat investigation workspace</span></footer>
   </main>
 </div>
 <script src="/static/appearance.js?v=1" defer></script>
 <script src="/static/form-transport.js?v=1" defer></script>
-<script src="/static/app.js?v=16" defer></script>
+<script src="/static/app.js?v=17" defer></script>
 </body>
 </html>

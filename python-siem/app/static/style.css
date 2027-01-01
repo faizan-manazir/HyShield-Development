@@ -1616,20 +1616,33 @@ body[data-page="overview"] .overview-status-list b {
 #dashboard-nav {overflow-y:auto;min-height:0}
 @media(max-width:720px) {.intel-filter input:not([type=checkbox]),.intel-filter select {flex:1 1 100%;min-width:0}.intel-break {max-width:230px}}
 
-/* Event Explorer: avoid stretched duplicate-sized inputs and align all controls. */
-.searchbar.explorer-filter {
-  display: grid; grid-template-columns: minmax(180px, 2fr) minmax(130px, .9fr) minmax(155px, 1fr) minmax(133px, .9fr) auto;
-  align-items: center; gap: 10px;
+/* Six primary workspaces with contextual navigation. */
+.sidebar .workspace-nav {padding-block:18px 12px}
+.sidebar .workspace-nav a.nav {min-height:46px;margin-block:5px}
+.workspace-tabs {display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 20px;padding:0 0 10px;border-bottom:1px solid rgba(148,172,204,.15)}
+.workspace-tab {display:inline-flex;align-items:center;min-height:36px;padding:8px 13px;border:1px solid transparent;border-radius:8px;color:#a9bbd0;font-weight:600;font-size:13px;white-space:nowrap;text-decoration:none}
+.workspace-tab:hover {color:#e5f5ff;background:rgba(118,157,202,.09);text-decoration:none}
+.workspace-tab.active {color:#baf6fc;background:rgba(6,182,212,.10);border-color:rgba(103,230,243,.24)}
+/* Event Explorer: one search control with a field selector, then independent filters. */
+.searchbar.explorer-filter {display:grid;grid-template-columns:minmax(260px,2fr) minmax(125px,.7fr) minmax(130px,.8fr) auto;align-items:center;gap:10px}
+.explorer-search-control {display:flex;min-width:0;align-items:stretch}
+.explorer-search-control select[name=field] {width:138px;flex:0 0 138px;border-top-right-radius:0;border-bottom-right-radius:0}
+.explorer-search-control input[name=q] {flex:1;min-width:0;border-top-left-radius:0;border-bottom-left-radius:0;border-left:0}
+.explorer-filter :is(input:not([type=hidden]),select) {min-height:44px}
+.explorer-filter > select {width:100%;min-width:0}
+.explorer-filter-actions {display:flex;gap:8px;align-items:stretch}
+.explorer-filter-actions .btn {display:inline-flex;align-items:center;justify-content:center;min-height:44px;white-space:nowrap}
+.legacy-filter {display:flex;gap:10px;align-items:center;margin:0 0 14px;font-size:12px}
+@media (max-width:1180px) {
+  .searchbar.explorer-filter {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .explorer-search-control {grid-column:1/-1}
+  .explorer-filter-actions {grid-column:1/-1;justify-content:flex-end}
 }
-.explorer-filter :is(input:not([type=hidden]),select) { width: 100%; min-width: 0; min-height: 44px; }
-.explorer-filter-actions { display: flex; gap: 8px; align-items: stretch; }
-.explorer-filter-actions .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; white-space: nowrap; }
-@media (max-width: 1180px) {
-  .searchbar.explorer-filter { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .explorer-filter-actions { grid-column: 1 / -1; justify-content: flex-end; }
-}
-@media (max-width: 720px) {
-  .searchbar.explorer-filter { grid-template-columns: minmax(0, 1fr); }
-  .explorer-filter-actions { justify-content: stretch; }
-  .explorer-filter-actions .btn { flex: 1; }
+@media (max-width:720px) {
+  .workspace-tabs {gap:4px;margin-bottom:16px}
+  .workspace-tab {font-size:12px;min-height:44px;padding:7px 10px}
+  .searchbar.explorer-filter {grid-template-columns:minmax(0,1fr)}
+  .explorer-search-control select[name=field] {width:112px;flex-basis:112px}
+  .explorer-filter-actions {justify-content:stretch}
+  .explorer-filter-actions .btn {flex:1}
 }

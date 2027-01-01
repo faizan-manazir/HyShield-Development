@@ -25,20 +25,24 @@
 {% block content %}
 <div class="page-head">
   <div><h1>🔍 Event Explorer</h1>
-    <p class="sub">Search and filter captured telemetry by event ID, source IP, session, username, command, or ATT&amp;CK technique. Showing <span id="explorer-event-count">{{ events|length }}</span> events.</p></div>
+    <p class="sub">Search captured telemetry. Showing <span id="explorer-event-count">{{ events|length }}</span> events.</p></div>
   <a class="pill {{ 'on' if auto }}" href="/explorer?{{ filter_query }}&amp;auto={{ 0 if auto else 1 }}">Background refresh: {{ 'On' if auto else 'Off' }}</a>
 </div>
 <form class="searchbar explorer-filter" method="get" action="/explorer">
-  <input type="search" name="q" value="{{ q }}" placeholder="Search events, commands, sessions…" aria-label="Search telemetry" autofocus>
+  <div class="explorer-search-control">
+    <select name="field" aria-label="Search field">{% for k,label in search_fields.items() %}<option value="{{ k }}" {{ 'selected' if field==k }}>{{ label }}</option>{% endfor %}</select>
+    <input type="search" name="q" value="{{ q }}" placeholder="Search telemetry…" aria-label="Search telemetry" spellcheck="false" autocomplete="off">
+  </div>
   <select name="category" aria-label="Event category">
     {% for c in ['ALL', 'AUTH', 'CMD', 'SESS', 'INFO'] %}<option value="{{ c }}" {{ 'selected' if c == category }}>{{ c }} EVENTS</option>{% endfor %}
   </select>
-  <input type="text" name="source_ip" value="{{ source_ip }}" placeholder="Exact source IP" aria-label="Exact source IP" spellcheck="false" autocomplete="off">
   <select name="days" aria-label="Date range">{% for v,label in [(0,'All retained'),(1,'Last 24 hours'),(7,'Last 7 days'),(30,'Last 30 days'),(90,'Last 90 days')] %}<option value="{{ v }}" {{ 'selected' if days==v }}>{{ label }}</option>{% endfor %}</select>
   <input type="hidden" name="auto" value="{{ auto }}">
+  {% if source_ip %}<input type="hidden" name="source_ip" value="{{ source_ip }}">{% endif %}
   <div class="explorer-filter-actions"><button type="submit" class="btn primary">Search</button>
-  {% if q or category != 'ALL' or days or source_ip %}<a class="btn" href="/explorer">Clear</a>{% endif %}</div>
+  {% if q or field != 'ALL' or category != 'ALL' or days or source_ip %}<a class="btn" href="/explorer">Clear</a>{% endif %}</div>
 </form>
+{% if source_ip %}<div class="legacy-filter"><span class="chip">Fixed source: {{ source_ip }}</span><a href="/explorer?{{ clear_source_query }}&amp;auto={{ auto }}">Remove fixed source</a></div>{% endif %}
 {{ table(events) }}
 <nav class="intel-pagination">{% if page_number>1 %}<a class="btn" href="?{{ filter_query }}&amp;page={{ page_number-1 }}">Previous</a>{% endif %}<span>Page {{ page_number }}</span>{% if has_next %}<a class="btn" href="?{{ filter_query }}&amp;page={{ page_number+1 }}">Next</a>{% endif %}</nav>
 {% endblock %}

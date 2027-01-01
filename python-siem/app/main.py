@@ -382,7 +382,7 @@ def overview_page(request: Request):
 def custom_report_page(request: Request):
     today = datetime.now(timezone.utc).date()
     filters = {"start": (today - timedelta(days=6)).isoformat(), "end": today.isoformat(), "source_ip": ""}
-    return render(request, "report_custom.html", "overview", filters=filters, error="")
+    return render(request, "report_custom.html", "reports-custom", filters=filters, error="")
 
 
 @app.get("/reports/custom.html")
@@ -392,7 +392,7 @@ def export_custom_report(request: Request, start: str = "", end: str = "", sourc
     except ValueError as exc:
         return templates.TemplateResponse(
             request, "report_custom.html",
-            {"page": "overview", "refresh": 0, "current_user": request.state.user,
+            {"page": "reports-custom", "refresh": 0, "current_user": request.state.user,
              "role_labels": auth.ROLE_LABELS, "filters": {"start": start, "end": end, "source_ip": source_ip},
              "error": str(exc)},
             status_code=400,
@@ -483,19 +483,30 @@ async def close_alert(alert_id: str, request: Request):
 
 @app.get("/explorer")
 def explorer_page(request: Request, q: str = "", category: str = "ALL", auto: int = 0, page: int = 1,
-                  days: int = 0, source_ip: str = ""):
+                  days: int = 0, source_ip: str = "", field: str = "ALL"):
     category = category.upper() if category.upper() in ("AUTH", "CMD", "SESS", "INFO") else "ALL"
     days = intelligence.normalize_days(days)
     page = max(1, min(page, 100000))
-    q, source_ip = q[:200], source_ip[:64]
-    # Live refresh is meaningful on the first page only.
+    q, source_ip = q[:200].strip(), source_ip[:64].strip()
+    field = queries.event_search_field(field)
+    # Saved links from V2 using source_ip alone become single-field exact-IP searches.
+    if source_ip and (not q or (field == "ALL" and q == source_ip)):
+        q, field, source_ip = source_ip, "IP", ""
+    # If an old bookmark has both independent filters, retain the extra constraint
+    # with a visible removable chip rather than rendering a second search input.
     auto = int(bool(auto) and page == 1)
-    results = queries.events(101, q, category, offset=(page-1)*100, since=intelligence.cutoff(days), source_ip=source_ip)
+    results = queries.events(101, q, category, offset=(page-1)*100, since=intelligence.cutoff(days),
+                             source_ip=source_ip, field=field)
     from urllib.parse import urlencode
+    params = dict(q=q, field=field, category=category, days=days)
+    if source_ip:
+        params["source_ip"] = source_ip
     return render(request, "explorer.html", "explorer", refresh=5 if auto else 0, q=q,
+                  field=field, search_fields=queries.EVENT_SEARCH_FIELDS,
                   category=category, auto=auto, events=results[:100], days=days, source_ip=source_ip,
                   page_number=page, has_next=len(results)>100,
-                  filter_query=urlencode(dict(q=q, category=category, days=days, source_ip=source_ip)))
+                  filter_query=urlencode(params),
+                  clear_source_query=urlencode({k:v for k,v in params.items() if k!="source_ip"}))
 
 
 def _csv_download(filename, headers, rows):
@@ -776,9 +787,9 @@ def api_alerts(severity: str = "ALL"):
 
 
 @app.get("/api/events")
-def api_events(q: str = "", category: str = "ALL", limit: int = 500, days: int = 0, source_ip: str = ""):
+def api_events(q: str = "", category: str = "ALL", limit: int = 500, days: int = 0, source_ip: str = "", field: str = "ALL"):
     return queries.events(max(1, min(limit, 2000)), q[:200], category.upper(),
-                          since=intelligence.cutoff(intelligence.normalize_days(days)), source_ip=source_ip[:64])
+                          since=intelligence.cutoff(intelligence.normalize_days(days)), source_ip=source_ip[:64], field=field)
 
 
 @app.get("/api/actors")

@@ -439,12 +439,14 @@
     body.replaceChildren(fragment);
   }
   async function updateExplorer() {
-    const form = document.querySelector('form.searchbar');
-    const q = form?.querySelector('[name="q"]')?.value || '';
-    const category = form?.querySelector('[name="category"]')?.value || 'ALL';
-    const days = form?.querySelector('[name="days"]')?.value || '0';
-    const ip = form?.querySelector('[name="source_ip"]')?.value || '';
-    const events = await getJSON(`/api/events?limit=100&q=${encodeURIComponent(q)}&category=${encodeURIComponent(category)}&days=${encodeURIComponent(days)}&source_ip=${encodeURIComponent(ip)}`);
+    const form = document.querySelector('form.explorer-filter');
+    const q = form?.querySelector('[name="q"]')?.defaultValue || '';
+    const field = form?.querySelector('[name="field"] option[selected]')?.value || 'ALL';
+    const category = form?.querySelector('[name="category"] option[selected]')?.value || 'ALL';
+    const days = form?.querySelector('[name="days"] option[selected]')?.value || '0';
+    const ip = form?.querySelector('[name="source_ip"]')?.defaultValue || '';
+    const params = new URLSearchParams({limit: '100', q, field, category, days, source_ip: ip});
+    const events = await getJSON(`/api/events?${params}`);
     const body = document.querySelector('#explorer-events-body');
     if (!body || !Array.isArray(events)) return;
     const fragment = document.createDocumentFragment();

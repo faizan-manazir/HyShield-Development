@@ -108,10 +108,23 @@ def close_alert(alert_id):
 
 
 # -------------------------------------------------------------------- events
-def events(limit=500, q="", category="ALL", offset=0, since=None, source_ip=None):
+EVENT_SEARCH_FIELDS = {
+    "ALL": "All fields", "IP": "Source IP", "COMMAND": "Command",
+    "USERNAME": "Username", "SESSION": "Session ID", "EVENT": "Event ID",
+    "MITRE": "MITRE ATT&CK",
+}
+
+
+def event_search_field(value):
+    key = str(value or "ALL").upper()
+    return key if key in EVENT_SEARCH_FIELDS else "ALL"
+
+
+def events(limit=500, q="", category="ALL", offset=0, since=None, source_ip=None, field="ALL"):
     """Return newest events, applying search/category filters before LIMIT."""
     limit = max(1, min(int(limit), 5000))
     needle = (q or "").lower().strip()
+    field = event_search_field(field)
     category = (category or "ALL").upper()
     if category not in {"ALL", "AUTH", "CMD", "SESS", "INFO"}:
         category = "ALL"
@@ -129,13 +142,35 @@ def events(limit=500, q="", category="ALL", offset=0, since=None, source_ip=None
         conditions.append(f"{category_sql} = ?")
         args.append(category)
     if needle:
-        # Filter in SQL before LIMIT so older matching events remain searchable.
-        conditions.append("""(LOWER(COALESCE(r.payload, '')) LIKE ?
-                              OR LOWER(COALESCE(s.summary, '')) LIKE ?
-                              OR LOWER(COALESCE(r.eventid, '')) LIKE ?
-                              OR LOWER(COALESCE(r.session_id, '')) LIKE ?)""")
-        pattern = f"%{needle}%"
-        args.extend([pattern, pattern, pattern, pattern])
+        # Apply field-specific criteria in SQL before pagination.
+        # JSON columns can contain malformed/attacker-controlled records, so check validity first.
+        if field == "IP":
+            conditions.append("LOWER(COALESCE(s.src_ip, '')) = ?")
+            args.append(needle)
+        elif field == "COMMAND":
+            conditions.append("r.eventid = 'cowrie.command.input'")
+            conditions.append("INSTR(LOWER(COALESCE(CASE WHEN json_valid(r.payload) THEN json_extract(r.payload,'$.input') END,'')), ?) > 0")
+            args.append(needle)
+        elif field == "USERNAME":
+            conditions.append("INSTR(LOWER(COALESCE(CASE WHEN json_valid(r.payload) THEN json_extract(r.payload,'$.username') END,'')), ?) > 0")
+            args.append(needle)
+        elif field == "SESSION":
+            conditions.append("INSTR(LOWER(COALESCE(r.session_id, '')), ?) > 0")
+            args.append(needle)
+        elif field == "EVENT":
+            conditions.append("INSTR(LOWER(COALESCE(r.eventid, '')), ?) > 0")
+            args.append(needle)
+        elif field == "MITRE":
+            conditions.append("INSTR(LOWER(COALESCE(CASE WHEN json_valid(s.summary) THEN json_extract(s.summary,'$.mitre') END,'')), ?) > 0")
+            args.append(needle)
+        else:
+            # Include joined source IP even if a particular event does not carry src_ip.
+            conditions.append("""(INSTR(LOWER(COALESCE(r.payload, '')), ?) > 0
+                                  OR INSTR(LOWER(COALESCE(s.summary, '')), ?) > 0
+                                  OR INSTR(LOWER(COALESCE(r.eventid, '')), ?) > 0
+                                  OR INSTR(LOWER(COALESCE(r.session_id, '')), ?) > 0
+                                  OR INSTR(LOWER(COALESCE(s.src_ip, '')), ?) > 0)""")
+            args.extend([needle]*5)
     if source_ip:
         conditions.append("s.src_ip = ?")
         args.append(source_ip)

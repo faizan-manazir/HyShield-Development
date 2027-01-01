@@ -1,5 +1,6 @@
 """Standalone, network-free checks of the V2 workspace; run from python-siem."""
 import json
+import re
 import os
 from pathlib import Path
 import sys
@@ -62,6 +63,46 @@ class V2(unittest.TestCase):
         self.assertIn("Page 2 of 2",self.client.get("/actors?page=2").text)
         self.assertIn("8.8.8.8",self.client.get("/actors?country=US").text)
         self.assertNotIn("192.0.2.1</a>",self.client.get("/actors?country=US").text)
+
+    def test_workspace_navigation(self):
+        dashboard = self.client.get("/dashboard").text
+        nav = re.search(r'<nav id="dashboard-nav"[^>]*>(.*?)</nav>', dashboard, re.S).group(1)
+        self.assertEqual(nav.count('class="nav '), 6)
+        self.assertNotIn('href="/actors"', nav)
+        countries = self.client.get("/countries").text
+        tabs = re.search(r'<nav class="workspace-tabs"[^>]*>(.*?)</nav>', countries, re.S).group(1)
+        self.assertIn('href="/actors"', tabs)
+        self.assertIn('href="/analytics?tab=iocs"', tabs)
+        self.assertNotIn('href="/sessions"', tabs)
+        self.assertIn('aria-current="page">Countries', tabs)
+        explorer = self.client.get("/explorer").text
+        self.assertIn('aria-current="page">Event Explorer', explorer)
+        self.assertNotIn('name="source_ip"', explorer)
+        self.assertEqual(explorer.count('type="search" name="q"'),1)
+        self.assertIn('name="field"', explorer)
+        self.assertIn('aria-current="page">Custom Report', self.client.get("/reports/custom").text)
+
+    def test_field_search(self):
+        def search(field, q, **extra):
+            response = self.client.get("/api/events", params={"field":field,"q":q,**extra})
+            self.assertEqual(response.status_code, 200)
+            return response.json()
+        self.assertEqual(len(search("IP","8.8.8.8")),3)
+        self.assertEqual(search("IP","8.8.8"),[])
+        self.assertEqual(len(search("ALL","8.8.8.8")),3)
+        self.assertEqual(len(search("COMMAND","wget")),1)
+        self.assertEqual(search("USERNAME","wget"),[])
+        self.assertEqual(len(search("USERNAME","testing")),1)
+        self.assertEqual(len(search("SESSION","v2-0")),3)
+        self.assertEqual(len(search("EVENT","cowrie.login.failed")),1)
+        self.assertEqual(search("COMMAND","wget",category="AUTH"),[])
+        page=self.client.get("/explorer?source_ip=8.8.8.8").text
+        self.assertIn('value="IP" selected',page)
+        self.assertIn('name="q" value="8.8.8.8"',page)
+        self.assertNotIn('name="source_ip"',page)
+        old=self.client.get("/explorer?q=wget&source_ip=8.8.8.8").text
+        self.assertIn('Fixed source: 8.8.8.8',old)
+        self.assertIn('name="source_ip" value="8.8.8.8"',old)
 
     def test_watch_roles(self):
         self.assertEqual(self.client.post("/actors/8.8.8.8/watch",data={"watch":"1"},follow_redirects=False).status_code,303)
