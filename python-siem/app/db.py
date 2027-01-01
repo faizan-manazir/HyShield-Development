@@ -28,6 +28,10 @@ CREATE TABLE IF NOT EXISTS sessions (
     summary      TEXT
 );
 
+CREATE INDEX IF NOT EXISTS idx_sessions_src ON sessions(src_ip);
+CREATE INDEX IF NOT EXISTS idx_sessions_start ON sessions(start_time);
+CREATE INDEX IF NOT EXISTS idx_raw_type_time ON raw_events(eventid,timestamp);
+
 CREATE TABLE IF NOT EXISTS alerts (
     id         TEXT PRIMARY KEY,
     session_id TEXT,
@@ -68,6 +72,23 @@ CREATE TABLE IF NOT EXISTS geo_cache (
     ip   TEXT PRIMARY KEY,
     data TEXT
 );
+
+CREATE TABLE IF NOT EXISTS cti_cache (
+    ip TEXT NOT NULL, provider TEXT NOT NULL, checked_at INTEGER NOT NULL,
+    next_check INTEGER NOT NULL, status TEXT NOT NULL, data TEXT NOT NULL,
+    PRIMARY KEY(ip,provider)
+);
+CREATE TABLE IF NOT EXISTS cti_history (
+    id INTEGER PRIMARY KEY, ip TEXT NOT NULL, provider TEXT NOT NULL,
+    checked_at INTEGER NOT NULL, status TEXT NOT NULL, data TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_cti_history_ip ON cti_history(ip,checked_at);
+CREATE INDEX IF NOT EXISTS idx_cti_history_time ON cti_history(checked_at);
+CREATE TABLE IF NOT EXISTS cti_attempts (
+    id INTEGER PRIMARY KEY, provider TEXT NOT NULL, ip TEXT NOT NULL, checked_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_cti_attempts_provider ON cti_attempts(provider,checked_at);
+CREATE TABLE IF NOT EXISTS cti_watchlist (ip TEXT PRIMARY KEY, created_at TEXT DEFAULT CURRENT_TIMESTAMP);
 """
 
 
@@ -112,6 +133,7 @@ def cleanup_retention(days: int, audit_days: int = 365) -> dict:
         if session_ids:
             conn.executemany("DELETE FROM alerts WHERE session_id=?", [(sid,) for sid in session_ids])
             conn.executemany("DELETE FROM sessions WHERE session_id=?", [(sid,) for sid in session_ids])
+        conn.execute("DELETE FROM cti_cache WHERE NOT EXISTS (SELECT 1 FROM sessions WHERE src_ip=cti_cache.ip) AND NOT EXISTS (SELECT 1 FROM cti_watchlist WHERE ip=cti_cache.ip)")
         audit = conn.execute(
             "DELETE FROM audit_logs WHERE datetime(created_at) < datetime('now', ?)",
             (f"-{audit_days} days",)

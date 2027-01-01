@@ -157,6 +157,13 @@ def evaluate_session(events):
     def alert(severity, title, reason, mitre):
         alerts.append({"severity": severity, "title": title, "reason": reason, "mitre": mitre})
 
+    # Multiple distinct discovery commands with no later weaponization are consistent
+    # with environment inspection; this is a low-confidence heuristic, not attribution.
+    environment_probe = (len(recon) >= 3 and not downloads and not execs and not lateral and not miners)
+    if environment_probe:
+        alert("LOW", "Possible environment fingerprinting",
+              "Multiple distinct system-discovery commands; may be normal reconnaissance, not proof of honeypot detection.", "T1082")
+
     # ---- Dimension 1: Access (0-25) ------------------------------------
     access = 0
     saw_connect = any(e.get("eventid") == "cowrie.session.connect" for e in events)
@@ -288,7 +295,7 @@ def evaluate_session(events):
         "summary": {
             "failedLogins": failed_logins, "successfulLogin": logged_in,
             "loginUsername": username or None, "sshClient": ssh_client or None,
-            "commandCount": len(commands), "reconCount": len(recon),
+            "commandCount": len(commands), "reconCount": len(recon), "possibleFingerprinting": environment_probe,
             "credentialAccessCount": len(creds),
             "downloadCount": len(downloads) + len(file_downloads),
             "executionCount": len(execs), "evasionCount": len(evasion),

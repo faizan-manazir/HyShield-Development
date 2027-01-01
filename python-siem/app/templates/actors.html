@@ -1,36 +1,19 @@
 {% extends "base.html" %}
-{% block title %}Actors - HyShield{% endblock %}
+{% block title %}Source IPs - HyShield{% endblock %}
 {% block content %}
-<div class="page-head">
-  <div><h1>👥 Source Intelligence</h1><p class="sub">Investigate <span id="actors-count">{{ actors|length }}</span> unique source IPs observed by the honeypot.</p></div>
-  <div class="filters"><span class="lbl">Sort by:</span>
-    <a class="pill {{ 'on' if sort != 'RISK' }}" href="/actors?sort=EVENTS">Most Events</a>
-    <a class="pill {{ 'on' if sort == 'RISK' }}" href="/actors?sort=RISK">Highest Risk</a>
-  </div>
-</div>
-<div id="actors-grid" class="grid g3b">
-  {% for a in actors %}
-  <div class="card actor-card">
-    <div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:16px">
-      <div>
-        <h3><a href="/explorer?q={{ a.ip }}" style="color:#fff">{{ a.ip }}</a></h3>
-        <div class="muted" style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:600">OBSERVED SOURCE IP</div>
-        <div style="margin-top:8px;font-size:13px">{{ a.location.flag }} <b style="color:#e5e7eb">{{ a.location.city }}</b>, {{ a.location.countryName }}</div>
-      </div>
-      <div>{{ risk(a.riskLevel) }}</div>
-    </div>
-    <div class="kv mono" style="margin-bottom:16px;font-size:11px">
-      <div class="row"><span class="muted">Approx. coordinates</span><span>{% if a.location.lat is not none %}[{{ '%.2f'|format(a.location.lat) }}, {{ '%.2f'|format(a.location.lng) }}]{% else %}n/a{% endif %}</span></div>
-      <div class="row"><span class="muted">Network / provider</span><span class="trunc" style="max-width:150px">{{ a.location.org }}</span></div>
-    </div>
-    <div class="grid g2" style="margin-bottom:16px;gap:12px">
-      <div class="kv"><small>Events observed</small><b>{{ a.eventCount }}</b></div>
-      <div class="kv"><small>Sessions</small><b>{{ a.sessionCount }}</b></div>
-    </div>
-    <div class="row mono"><span>First seen</span><span style="color:#d1d5db">{{ a.firstSeen|dt }}</span></div>
-    <div class="row mono"><span>Last seen</span><span style="color:#d1d5db">{{ a.lastSeen|dt }}</span></div>
-    <div class="row mono"><span>Observed span</span><span style="color:#d1d5db">{{ minutes_between(a.firstSeen, a.lastSeen) }} min</span></div>
-  </div>
-  {% else %}<div class="card empty" style="grid-column:1/-1">No source IPs have been recorded yet. Once telemetry arrives, source profiles will appear here.</div>{% endfor %}
-</div>
+<div class="page-head"><div><h1>Source IPs</h1><p class="sub">{{ total }} matching observed sources · Select an IP to investigate local and external intelligence.</p></div>
+<a class="btn" href="?{{ filter_query }}&amp;export=1">Export CSV</a></div>
+<form class="searchbar intel-filter" action="/actors" method="get">
+  <input type="search" name="q" value="{{ f.q }}" placeholder="IP, country, ASN or provider">
+  <input name="country" value="{{ f.country }}" placeholder="Country code" maxlength="8" aria-label="Country code">
+  <select name="risk" aria-label="Local risk"><option value="">All risk levels</option>{% for k in ['LOW','MEDIUM','HIGH','CRITICAL'] %}<option value="{{ k }}" {{ 'selected' if f.risk == k }}>{{ k }}</option>{% endfor %}</select>
+  <select name="sort" aria-label="Sort">{% for k,label in [('EVENTS','Most events'),('SESSIONS','Most sessions'),('RISK','Highest local risk'),('REPUTATION','Highest abuse score'),('LATEST','Most recent')] %}<option value="{{ k }}" {{ 'selected' if f.sort == k }}>{{ label }}</option>{% endfor %}</select>
+  <select name="days" aria-label="Date range">{% for k,label in [(0,'All retained'),(1,'Last 24 hours'),(7,'Last 7 days'),(30,'Last 30 days'),(90,'Last 90 days')] %}<option value="{{ k }}" {{ 'selected' if f.days == k }}>{{ label }}</option>{% endfor %}</select>
+  <label class="intel-check"><input type="checkbox" name="watched" value="1" {{ 'checked' if f.watched }}> Watchlist only</label>
+  <button type="submit" class="btn primary">Apply</button><a class="btn" href="/actors">Clear</a>
+</form>
+<div class="card tablewrap"><table class="small"><thead><tr><th>Source IP</th><th>Estimated country</th><th>Network / ASN</th><th>Sessions</th><th>Events</th><th>Local risk</th><th>AbuseIPDB</th><th>Last seen (UTC)</th></tr></thead><tbody>
+{% for a in actors %}<tr><td class="mono"><a href="/actors/{{ a.ip|urlencode }}">{{ a.ip }}</a>{% if a.watched %} <span class="tag">Watched</span>{% endif %}</td><td>{{ a.location.flag }} {{ a.location.countryName }}</td><td>{{ a.location.org }}{% if a.location.asn %}<small class="muted"> · AS{{ a.location.asn }}</small>{% endif %}</td><td><a href="/sessions?source_ip={{ a.ip|urlencode }}&amp;days={{ f.days }}">{{ a.sessionCount }}</a></td><td>{{ a.eventCount }}</td><td>{{ risk(a.riskLevel) }}</td><td>{{ a.reputation if a.reputation is not none else 'Unknown' }}{% if a.reputation is not none %}/100{% endif %}</td><td>{{ a.lastSeen|dt }}</td></tr>
+{% else %}<tr><td colspan="8" class="empty">No sources match these filters.</td></tr>{% endfor %}</tbody></table></div>
+<nav class="intel-pagination" aria-label="Source pages">{% if page_number > 1 %}<a class="btn" href="?{{ filter_query }}&amp;page={{ page_number-1 }}">Previous</a>{% endif %}<span>Page {{ page_number }} of {{ pages }}</span>{% if page_number < pages %}<a class="btn" href="?{{ filter_query }}&amp;page={{ page_number+1 }}">Next</a>{% endif %}</nav>
 {% endblock %}

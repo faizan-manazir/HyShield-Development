@@ -1600,3 +1600,18 @@ body[data-page="overview"] .overview-status-list b {
 .kpi-session-link, .overview-distribution-legend a { color:inherit; }
 .kpi-session-link:hover, .overview-distribution-legend a:hover { color:var(--cyan-soft); text-decoration:underline; }
 .overview-distribution-legend span { min-width:0; overflow-wrap:break-word; }
+
+/* HyShield intelligence workspace */
+.intel-filter {flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.intel-filter input:not([type=checkbox]), .intel-filter select {min-width:125px;flex:1}
+.intel-check {display:flex;align-items:center;gap:7px;font-size:13px;white-space:nowrap}
+.intel-pagination {display:flex;gap:12px;justify-content:center;align-items:center;margin:18px 0;color:var(--muted)}
+.intel-actions {display:flex;flex-wrap:wrap;gap:9px}
+.intel-provider {border-top:1px solid rgba(148,163,184,.18);padding:12px 0}
+.intel-provider > .tag {margin-left:8px}
+.intel-dl {display:grid;grid-template-columns:minmax(90px,0.7fr) minmax(0,1fr);gap:7px 12px;font-size:13px;margin-top:12px}
+.intel-dl dt {color:var(--muted)}
+.intel-dl dd {margin:0;overflow-wrap:anywhere}
+.intel-break {max-width:560px;overflow-wrap:anywhere;white-space:normal}
+#dashboard-nav {overflow-y:auto;min-height:0}
+@media(max-width:720px) {.intel-filter input:not([type=checkbox]),.intel-filter select {flex:1 1 100%;min-width:0}.intel-break {max-width:230px}}

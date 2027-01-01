@@ -108,7 +108,7 @@ def close_alert(alert_id):
 
 
 # -------------------------------------------------------------------- events
-def events(limit=500, q="", category="ALL"):
+def events(limit=500, q="", category="ALL", offset=0, since=None, source_ip=None):
     """Return newest events, applying search/category filters before LIMIT."""
     limit = max(1, min(int(limit), 5000))
     needle = (q or "").lower().strip()
@@ -136,10 +136,16 @@ def events(limit=500, q="", category="ALL"):
                               OR LOWER(COALESCE(r.session_id, '')) LIKE ?)""")
         pattern = f"%{needle}%"
         args.extend([pattern, pattern, pattern, pattern])
+    if source_ip:
+        conditions.append("s.src_ip = ?")
+        args.append(source_ip)
+    if since:
+        conditions.append("r.timestamp >= ?")
+        args.append(since)
     if conditions:
         sql += " WHERE " + " AND ".join(conditions)
-    sql += " ORDER BY r.timestamp DESC LIMIT ?"
-    args.append(limit)
+    sql += " ORDER BY r.timestamp DESC, r.id LIMIT ? OFFSET ?"
+    args.extend((limit, max(0, offset)))
 
     mitre_by_session, out = {}, []
     for r in _rows(sql, args):
@@ -159,12 +165,19 @@ def events(limit=500, q="", category="ALL"):
 
 
 # -------------------------------------------------------------------- actors
-def actors():
+def actors(since=None, source_ip=None):
+    conditions, args = ["s.src_ip IS NOT NULL"], []
+    if since:
+        conditions.append("s.start_time >= ?")
+        args.append(since)
+    if source_ip is not None:
+        conditions.append("s.src_ip = ?")
+        args.append(source_ip)
     rows = _rows("""SELECT s.src_ip AS ip, MIN(s.start_time) AS first_seen, MAX(s.end_time) AS last_seen,
                            COUNT(*) AS sessions, SUM(s.event_count) AS events,
                            MAX(CASE s.risk_level WHEN 'CRITICAL' THEN 4 WHEN 'HIGH' THEN 3
                                                  WHEN 'MEDIUM' THEN 2 ELSE 1 END) AS risk
-                    FROM sessions s WHERE s.src_ip IS NOT NULL GROUP BY s.src_ip""")
+                    FROM sessions s WHERE """ + " AND ".join(conditions) + " GROUP BY s.src_ip", args)
     out = []
     for r in rows:
         risk = RANK_RISK[r["risk"]]
@@ -191,7 +204,7 @@ def normalize_session_status(status):
     return status if status in ("ALL", "OPEN", "CLOSED") else "ALL"
 
 
-def sessions(sort="LATEST", limit=500, status="ALL"):
+def sessions(sort="LATEST", limit=500, status="ALL", source_ip=None, since=None, offset=0):
     # Filter in SQLite before applying the existing result limit.
     status = normalize_session_status(status)
     orders = {
@@ -200,17 +213,25 @@ def sessions(sort="LATEST", limit=500, status="ALL"):
         "EVENTS": "event_count DESC, start_time DESC",
     }
     sql = "SELECT * FROM sessions"
-    args = []
+    args, conditions = [], []
     if status != "ALL":
-        sql += " WHERE is_closed = ?"
+        conditions.append("is_closed = ?")
         args.append(1 if status == "CLOSED" else 0)
-    sql += " ORDER BY " + orders.get(sort, orders["LATEST"]) + " LIMIT ?"
-    args.append(limit)
+    if source_ip:
+        conditions.append("src_ip = ?")
+        args.append(source_ip)
+    if since:
+        conditions.append("start_time >= ?")
+        args.append(since)
+    if conditions:
+        sql += " WHERE " + " AND ".join(conditions)
+    sql += " ORDER BY " + orders.get(sort, orders["LATEST"]) + ", session_id LIMIT ? OFFSET ?"
+    args.extend((limit, max(0, offset)))
     return [_session_row(s) for s in _rows(sql, args)]
 
 
 # Cowrie event -> stage name shown in the "attack story"
-STAGES = {"cowrie.session.connect": "CONNECTION", "cowrie.client.version": "FINGERPRINT",
+STAGES = {"cowrie.session.connect": "CONNECTION", "cowrie.client.version": "CLIENT IDENTIFICATION",
           "cowrie.login.failed": "AUTHENTICATION", "cowrie.login.success": "ACCESS",
           "cowrie.session.closed": "FORENSICS"}
 

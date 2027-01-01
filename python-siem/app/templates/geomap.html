@@ -64,12 +64,24 @@
   </div>
 </div>
 
+<div class="card tablewrap">
+  <div class="section-head pad"><div><h2>Country Activity</h2><a href="/countries">Open full country analysis →</a><p class="muted">Aggregated session and event counts by geolocated country.</p></div></div>
+  <table class="small">
+    <thead><tr><th>Source country</th><th>Sessions</th><th>Events</th><th>Share of activity</th><th>Critical</th><th>High</th><th>Medium</th><th>Low</th></tr></thead>
+    <tbody id="geo-countries-body">
+    {% for c in d.countries %}
+      <tr><td>{{ c.flag }} {{ c.name }}</td><td>{{ c.sessionCount }}</td><td>{{ c.eventCount }}</td><td>{{ c.percentage }}%</td><td>{{ c.CRITICAL }}</td><td>{{ c.HIGH }}</td><td>{{ c.MEDIUM }}</td><td>{{ c.LOW }}</td></tr>
+    {% else %}<tr><td colspan="8" class="empty">No geographic activity to display yet. Events will appear here once source locations are available.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+
 <div class="card tablewrap" style="margin-bottom:24px">
-  <div class="section-head pad"><div><h2>Mapped Source IPs</h2><p class="muted">Select a row to focus the map on that source. Coordinates are shown as returned by the geolocation provider.</p></div><span id="geo-source-count" class="tag">{{ d.attackNodes|length }} sources</span></div>
+  <div class="section-head pad"><div><h2>Mapped Source IPs</h2><a href="/actors">Open full source list →</a><p class="muted">First 50 mapped sources. Select a row to focus the map or use Source IPs for full searchable records.</p></div><span id="geo-source-count" class="tag">{{ d.attackNodes|length }} sources</span></div>
   <table class="small">
     <thead><tr><th>Source IP</th><th>Estimated location</th><th>Latitude</th><th>Longitude</th><th>Risk</th><th>Score</th><th>Sessions</th><th>Events</th><th>Action</th></tr></thead>
     <tbody id="geo-sources-body">
-    {% for n in d.attackNodes %}
+    {% for n in d.attackNodes[:50] %}
       <tr data-geo-row="true" data-ip="{{ n.ip }}" data-city="{{ n.city }}" data-country="{{ n.countryName }}" data-org="{{ n.org }}" data-risk="{{ n.riskLevel }}" tabindex="0">
         <td class="mono">{{ n.ip }}</td><td>{{ n.flag }} {{ n.city }}, {{ n.countryName }}</td><td class="mono">{{ '%.6f'|format(n.lat) }}</td><td class="mono">{{ '%.6f'|format(n.lng) }}</td>
         <td><span class="badge {{ n.riskLevel }}">{{ n.riskLevel }}</span></td><td>{{ n.threatScore }}</td><td>{{ n.sessionCount }}</td><td>{{ n.eventCount }}</td>
@@ -80,15 +92,4 @@
   </table>
 </div>
 
-<div class="card tablewrap">
-  <div class="section-head pad"><div><h2>Country Activity</h2><p class="muted">Aggregated session and event counts by geolocated country.</p></div></div>
-  <table class="small">
-    <thead><tr><th>Source country</th><th>Sessions</th><th>Events</th><th>Share of activity</th><th>Critical</th><th>High</th><th>Medium</th><th>Low</th></tr></thead>
-    <tbody id="geo-countries-body">
-    {% for c in d.countries %}
-      <tr><td>{{ c.flag }} {{ c.name }}</td><td>{{ c.sessionCount }}</td><td>{{ c.eventCount }}</td><td>{{ c.percentage }}%</td><td>{{ c.CRITICAL }}</td><td>{{ c.HIGH }}</td><td>{{ c.MEDIUM }}</td><td>{{ c.LOW }}</td></tr>
-    {% else %}<tr><td colspan="8" class="empty">No geographic activity to display yet. Events will appear here once source locations are available.</td></tr>{% endfor %}
-    </tbody>
-  </table>
-</div>
 {% endblock %}

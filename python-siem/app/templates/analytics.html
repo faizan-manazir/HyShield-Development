@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Threat Analytics - HyShield{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ {'commands':'Command Analytics','credentials':'Credential Analytics','clients':'SSH Client Analytics','iocs':'Observed IOC Candidates'}[tab] }}</h1><p class="sub">Analyzed {{ d.sampled }} relevant retained events{% if d.truncated %} (latest 10,000; narrow the date range for detail){% endif %}.</p></div>{% if tab=='iocs' %}<a class="btn" href="?tab=iocs&amp;days={{ days }}&amp;q={{ q|urlencode }}&amp;export=1">Export CSV</a>{% endif %}</div>
+<form class="searchbar intel-filter" action="/analytics" method="get"><input type="hidden" name="tab" value="{{ tab }}"><select name="days" aria-label="Date range">{% for v,label in [(0,'All retained'),(1,'Last 24 hours'),(7,'Last 7 days'),(30,'Last 30 days'),(90,'Last 90 days')] %}<option value="{{ v }}" {{ 'selected' if days==v }}>{{ label }}</option>{% endfor %}</select>{% if tab=='iocs' %}<input name="q" value="{{ q }}" placeholder="Search defanged indicator or type">{% endif %}<button class="btn primary">Apply</button></form>
+{% if tab=='credentials' %}<div class="grid g2" style="margin-bottom:20px"><div class="card pad stat"><div class="label">Failed logins in sample</div><div class="num">{{ d.failed }}</div></div><div class="card pad stat"><div class="label">Successful logins in sample</div><div class="num">{{ d.success }}</div></div></div>{% endif %}
+<div class="card tablewrap"><table><thead>
+{% if tab=='iocs' %}<tr><th>Type</th><th>Defanged candidate</th><th>Occurrences</th><th>Local feed match</th><th>Example session</th></tr>
+{% elif tab=='clients' %}<tr><th>Client version / HASSH</th><th>Events</th><th>Distinct sources</th></tr>
+{% else %}<tr><th>{{ 'Command verb' if tab=='commands' else 'Attempted username' }}</th><th>Occurrences</th><th>Investigation</th></tr>{% endif %}
+</thead><tbody>
+{% if tab=='iocs' %}{% for i in d.iocs %}<tr><td>{{ i.type }}</td><td class="mono intel-break">{{ i.value }}</td><td>{{ i.count }}</td><td>{{ i.feed or "No configured match" }}</td><td>{% if i.session %}<a href="/sessions/{{ i.session|urlencode }}">Inspect session →</a>{% endif %}</td></tr>{% else %}<tr><td colspan="5" class="empty">No matching indicators extracted.</td></tr>{% endfor %}
+{% elif tab=='clients' %}{% for value,count,ips in d.clients %}<tr><td class="mono">{{ value }}</td><td>{{ count }}</td><td>{{ ips }}</td></tr>{% else %}<tr><td colspan="3" class="empty">No client metadata observed.</td></tr>{% endfor %}
+{% else %}{% for value,count in (d.commands if tab=='commands' else d.usernames) %}<tr><td class="mono">{{ value }}</td><td>{{ count }}</td><td><a href="/explorer?q={{ value|urlencode }}&amp;category={{ 'CMD' if tab=='commands' else 'AUTH' }}">Inspect events →</a></td></tr>{% else %}<tr><td colspan="3" class="empty">No matching activity observed.</td></tr>{% endfor %}{% endif %}
+</tbody></table></div>
+{% if tab=='iocs' %}<nav class="intel-pagination">{% if page_number>1 %}<a class="btn" href="?tab=iocs&amp;days={{ days }}&amp;q={{ q|urlencode }}&amp;page={{ page_number-1 }}">Previous</a>{% endif %}<span>{{ total }} candidates · Page {{ page_number }} of {{ pages }}</span>{% if page_number<pages %}<a class="btn" href="?tab=iocs&amp;days={{ days }}&amp;q={{ q|urlencode }}&amp;page={{ page_number+1 }}">Next</a>{% endif %}</nav><p class="hint">Candidates are observed, not verified malicious. URLs are defanged and stripped of query strings; HyShield never visits them. Showing up to 250 distinct candidates from the sample.</p>{% endif %}
+{% if tab=='clients' %}<p class="hint">Shared SSH client fingerprints indicate similar client software, not a shared real-world identity.</p>{% endif %}
+{% if tab=='credentials' %}<p class="hint">Passwords are intentionally excluded from this aggregated view and all CTI requests.</p>{% endif %}
+{% endblock %}

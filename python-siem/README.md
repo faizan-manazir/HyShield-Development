@@ -132,3 +132,7 @@ Do not bind the application to `0.0.0.0` or expose port 8000 publicly in the pro
 This Python application is the supported SIEM dashboard in the current project. It is a single Python application with Jinja templates, CSS and plain JavaScript. The SIEM's detailed architecture, routes, ingestion behavior, database handling, security controls, limitations and troubleshooting are documented in [PROJECT_DOCUMENTATION.md](docs/PROJECT_DOCUMENTATION.md).
 
 The dashboard reads and analyzes Cowrie telemetry; it does not itself prove that a remote source compromised another system. Preserve original Cowrie logs for forensic work and validate log rotation, ingestion and retention behavior in the environment where the SIEM is deployed.
+
+## HyShield 2.0 development
+
+See [CTI and investigation workspace](docs/HYSHIELD_V2.md) for configuration, scope, limits and staging validation.

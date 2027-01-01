@@ -67,7 +67,7 @@
   </section>
 
   <section class="card overview-map-panel">
-    <div class="overview-card-heading"><div><h3>Real-time Attack Map</h3><p>Geographic view of observed source infrastructure</p></div><a href="/geomap">Open threat map ↗</a></div>
+    <div class="overview-card-heading"><div><h3>Real-time Attack Map</h3><p>Geographic view of observed source infrastructure</p></div><a href="/countries">All countries ↗</a></div>
     <div class="overview-map-stat"><span class="status-dot"></span> MOST ACTIVE SOURCES</div>
     <div class="overview-country-list">
       {% for c in geo.countries[:5] %}
@@ -109,7 +109,7 @@
     <div class="overview-bottom-list">{% for a in d.recentAlerts[:4] %}<a class="overview-bottom-row" href="/sessions/{{ a.session_id }}"><span class="dot {{ a.severity }}"></span><span>{{ a.title }}</span><b class="overview-severity {{ a.severity|lower }}">{{ a.severity }}</b></a>{% else %}<p class="muted">No recent alerts.</p>{% endfor %}</div>
   </section>
   <section class="card overview-bottom-panel"><div class="overview-card-heading"><div><h3>Top Source Actors</h3><p>Sources ranked by recorded event count</p></div><a href="/actors">View all →</a></div>
-    <div class="overview-bottom-list">{% for a in d.topActors[:4] %}<a class="overview-bottom-row" href="/explorer?q={{ a.ip|urlencode }}"><span class="country-name">{{ a.location.flag }} {{ a.ip }}</span><span class="muted">{{ a.eventCount }} events</span>{{ risk(a.riskLevel) }}</a>{% else %}<p class="muted">No source activity recorded yet.</p>{% endfor %}</div>
+    <div class="overview-bottom-list">{% for a in d.topActors[:4] %}<a class="overview-bottom-row" href="/actors/{{ a.ip|urlencode }}"><span class="country-name">{{ a.location.flag }} {{ a.ip }}</span><span class="muted">{{ a.eventCount }} events</span>{{ risk(a.riskLevel) }}</a>{% else %}<p class="muted">No source activity recorded yet.</p>{% endfor %}</div>
   </section>
 </div>
 {% endblock %}

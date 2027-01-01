@@ -271,5 +271,7 @@ def can_access(role, method, path):
     if path.startswith("/api/test-generator") or path == "/generator":
         return role == "analyst"
     if method not in ("GET", "HEAD", "OPTIONS"):
-        return role == "analyst" and path.startswith("/alerts/") and path.endswith("/close")
+        return role == "analyst" and (
+            (path.startswith("/alerts/") and path.endswith("/close")) or
+            (path.startswith("/actors/") and path.endswith(("/refresh", "/watch"))))
     return role in ("analyst", "auditor")

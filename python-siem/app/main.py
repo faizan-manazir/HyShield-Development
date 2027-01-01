@@ -21,6 +21,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from . import auth, charts, config, db, queries, reporting, settings as cfg
+from . import cti, intelligence
 from .ingest import Ingestor
 
 APP_DIR = Path(__file__).resolve().parent
@@ -90,7 +91,7 @@ def minutes_between(a, b):
     return max(1, int((db_ - da).total_seconds() // 60)) if da and db_ else 1
 
 
-templates.env.filters.update(dt=fmt_dt, tm=fmt_time)
+templates.env.filters.update(dt=fmt_dt, tm=fmt_time, epoch=lambda ts: datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"))
 templates.env.globals.update(minutes_between=minutes_between, RISK_COLORS=charts.RISK_COLORS)
 
 
@@ -110,8 +111,14 @@ async def lifespan(app):
     app.state.ingestor = Ingestor(configured_log_path, config.POLL_SECONDS)
     app.state.ingestor.start()
     logging.getLogger("hyshield").info("Tailing %s", configured_log_path)
-    yield
-    app.state.ingestor.stop()
+    app.state.cti_worker = cti.Worker()
+    if any(cti.enabled(p) for p in cti.PROVIDERS):
+        app.state.cti_worker.start()
+    try:
+        yield
+    finally:
+        app.state.ingestor.stop()
+        app.state.cti_worker.stop()
 
 
 app = FastAPI(title="HyShield SIEM", lifespan=lifespan)
@@ -475,26 +482,139 @@ async def close_alert(alert_id: str, request: Request):
 
 
 @app.get("/explorer")
-def explorer_page(request: Request, q: str = "", category: str = "ALL", auto: int = 0):
+def explorer_page(request: Request, q: str = "", category: str = "ALL", auto: int = 0, page: int = 1,
+                  days: int = 0, source_ip: str = ""):
     category = category.upper() if category.upper() in ("AUTH", "CMD", "SESS", "INFO") else "ALL"
-    return render(request, "explorer.html", "explorer", refresh=5 if auto else 0, q=q[:200],
-                  category=category, auto=auto, events=queries.events(500, q[:200], category))
+    days = intelligence.normalize_days(days)
+    page = max(1, min(page, 100000))
+    q, source_ip = q[:200], source_ip[:64]
+    # Live refresh is meaningful on the first page only.
+    auto = int(bool(auto) and page == 1)
+    results = queries.events(101, q, category, offset=(page-1)*100, since=intelligence.cutoff(days), source_ip=source_ip)
+    from urllib.parse import urlencode
+    return render(request, "explorer.html", "explorer", refresh=5 if auto else 0, q=q,
+                  category=category, auto=auto, events=results[:100], days=days, source_ip=source_ip,
+                  page_number=page, has_next=len(results)>100,
+                  filter_query=urlencode(dict(q=q, category=category, days=days, source_ip=source_ip)))
+
+
+def _csv_download(filename, headers, rows):
+    return PlainTextResponse(intelligence.csv_text(headers, rows), media_type="text/csv",
+                             headers={"Content-Disposition": f'attachment; filename="{filename}"'})
+
+
+def _source_filters(q, country, risk, sort, days, watched):
+    return {"q": q[:200], "country": country[:8],
+            "risk": risk if risk in queries.RISK_RANK else "",
+            "sort": sort if sort in ("EVENTS","RISK","REPUTATION","LATEST","SESSIONS") else "EVENTS",
+            "days": intelligence.normalize_days(days), "watched": bool(watched)}
+
+
+@app.get("/countries")
+def countries_page(request: Request, days: int = 0, q: str = "", export: int = 0):
+    days = intelligence.normalize_days(days)
+    countries = [c for c in intelligence.country_activity(days) if q[:200].lower() in c["name"].lower()]
+    if export:
+        return _csv_download("hyshield-countries.csv", ("Country","Source IPs","Sessions","Events","High-risk sources"),
+                             ((c["name"],c["ips"],c["sessions"],c["events"],c["high"]) for c in countries))
+    return render(request, "countries.html", "countries", countries=countries, days=days, q=q[:200])
 
 
 @app.get("/actors")
-def actors_page(request: Request, sort: str = "EVENTS"):
-    items = queries.actors()
-    if sort == "RISK":
-        items.sort(key=lambda a: queries.RISK_RANK[a["riskLevel"]], reverse=True)
-    return render(request, "actors.html", "actors", sort=sort, actors=items)
+def actors_page(request: Request, sort: str = "EVENTS", q: str = "", country: str = "",
+                risk: str = "", days: int = 0, watched: int = 0, page: int = 1, export: int = 0):
+    f = _source_filters(q, country, risk, sort, days, watched)
+    items = intelligence.sources(f["days"],f["q"],f["country"],f["risk"],f["sort"],f["watched"])
+    if export:
+        return _csv_download("hyshield-sources.csv", ("IP","Country","Network","ASN","Sessions","Events","Local risk","AbuseIPDB score"),
+                             ((a["ip"],a["location"]["countryName"],a["location"]["org"],a["location"].get("asn"),
+                               a["sessionCount"],a["eventCount"],a["riskLevel"],a["reputation"]) for a in items))
+    visible, page, pages, total = intelligence.paginate(items, page)
+    params = dict(f, watched=int(f["watched"]))
+    from urllib.parse import urlencode
+    return render(request, "actors.html", "actors", actors=visible, f=f, total=total,
+                  page_number=page, pages=pages, filter_query=urlencode(params))
+
+
+@app.get("/actors/{ip}")
+def source_page(request: Request, ip: str, notice: str = ""):
+    item = intelligence.source(ip)
+    if not item:
+        return PlainTextResponse("Source not found", status_code=404)
+    return render(request, "source.html", "actors", a=item, notice=notice,
+                  providers=cti.provider_status())
+
+
+@app.post("/actors/{ip}/refresh")
+def refresh_source(request: Request, ip: str):
+    if not cti.request_refresh(ip):
+        return PlainTextResponse("Observed public source required", status_code=404)
+    auth.record_audit(request.state.user, "cti_refresh_requested", ip)
+    from urllib.parse import quote
+    return RedirectResponse("/actors/" + quote(ip,safe="") + "?notice=refresh", status_code=303)
+
+
+@app.post("/actors/{ip}/watch")
+async def watch_source(request: Request, ip: str):
+    form = await request.form()
+    watched = form.get("watch") == "1"
+    if not cti.set_watch(ip, watched):
+        return PlainTextResponse("Source not found", status_code=404)
+    auth.record_audit(request.state.user, "cti_watch_added" if watched else "cti_watch_removed", ip)
+    from urllib.parse import quote
+    return RedirectResponse("/actors/" + quote(ip,safe=""), status_code=303)
+
+
+@app.get("/intelligence")
+def intelligence_page(request: Request):
+    return render(request, "intelligence.html", "intelligence",
+                  providers=cti.provider_status(), sources=intelligence.sources(sort="REPUTATION")[:10])
+
+
+@app.get("/analytics")
+def analytics_page(request: Request, days: int = 7, tab: str = "commands", q: str = "", export: int = 0, page: int = 1):
+    days = intelligence.normalize_days(days)
+    tab = tab if tab in ("commands","credentials","clients","iocs") else "commands"
+    data = intelligence.analytics(days)
+    data["iocs"] = [i for i in data["iocs"] if q[:200].lower() in (i["value"]+" "+i["type"]).lower()]
+    if export and tab == "iocs":
+        return _csv_download("hyshield-iocs.csv", ("Type","Observed indicator (defanged)","Occurrences","Local feed match","Evidence session"),
+                             ((i["type"],i["value"],i["count"],i["feed"],i["session"]) for i in data["iocs"]))
+    visible, page, pages, total = intelligence.paginate(data["iocs"], page)
+    data["iocs"] = visible
+    return render(request, "analytics.html", "analytics-"+tab, d=data, days=days, tab=tab,
+                  q=q[:200], page_number=page, pages=pages, total=total)
+
+
+@app.get("/reports")
+def reports_page(request: Request):
+    return render(request, "reports.html", "reports")
+
+
+@app.get("/sensor-health")
+def sensor_health_page(request: Request):
+    ingestor = request.app.state.ingestor
+    recent = queries._one("SELECT MAX(timestamp) AS latest, COUNT(*) AS n FROM raw_events")
+    return render(request, "sensor_health.html", "sensor-health", sensor={
+        "ingestor_running": ingestor.is_alive(), "latest": recent["latest"], "events": recent["n"],
+        "errors": ingestor.stats["errors"], "cti_running": request.app.state.cti_worker.is_alive()},
+        providers=cti.provider_status())
 
 
 @app.get("/sessions")
-def sessions_page(request: Request, sort: str = "LATEST", status: str = "ALL"):
+def sessions_page(request: Request, sort: str = "LATEST", status: str = "ALL",
+                  source_ip: str = "", days: int = 0, page: int = 1):
     sort = sort if sort in ("LATEST", "THREAT", "EVENTS") else "LATEST"
     status = queries.normalize_session_status(status)
-    return render(request, "sessions.html", "sessions", refresh=5, sort=sort, status=status,
-                  sessions=queries.sessions(sort, status=status))
+    days = intelligence.normalize_days(days)
+    source_ip = source_ip[:64]
+    page = max(1, min(page, 100000))
+    results = queries.sessions(sort, limit=51, status=status, source_ip=source_ip,
+                               since=intelligence.cutoff(days), offset=(page-1)*50)
+    from urllib.parse import urlencode
+    return render(request, "sessions.html", "sessions", refresh=0, sort=sort, status=status,
+                  sessions=results[:50], source_ip=source_ip, days=days, page_number=page,
+                  has_next=len(results)>50, filter_query=urlencode(dict(sort=sort,status=status,source_ip=source_ip,days=days)))
 
 
 @app.get("/sessions/{session_id}")
@@ -656,8 +776,9 @@ def api_alerts(severity: str = "ALL"):
 
 
 @app.get("/api/events")
-def api_events(q: str = "", category: str = "ALL", limit: int = 500):
-    return queries.events(max(1, min(limit, 2000)), q, category.upper())
+def api_events(q: str = "", category: str = "ALL", limit: int = 500, days: int = 0, source_ip: str = ""):
+    return queries.events(max(1, min(limit, 2000)), q[:200], category.upper(),
+                          since=intelligence.cutoff(intelligence.normalize_days(days)), source_ip=source_ip[:64])
 
 
 @app.get("/api/actors")

@@ -8,9 +8,9 @@
   <div class="filters" style="margin-top:16px">
     <span class="chip">Risk: {{ s.riskLevel }}</span>
     <span class="chip">Threat score: {{ s.threatScore }}/100</span>
-    <a class="chip" href="/explorer?q={{ s.src_ip }}">Source IP: {{ s.src_ip }}</a>
+    <a class="chip" href="/actors/{{ s.src_ip|urlencode }}">Source IP: {{ s.src_ip }}</a>
     <a class="chip" href="/geomap">{{ s.location.flag }} {{ s.location.city }}, {{ s.location.countryName }}</a>
-    <span class="chip">Duration: {{ s.summary.durationSeconds or 0 }}s</span>
+    {% if s.summary.possibleFingerprinting %}<span class="chip">Possible environment fingerprinting (low confidence)</span>{% endif %}<span class="chip">Duration: {{ s.summary.durationSeconds or 0 }}s</span>
     <span class="chip">{{ 'Closed' if s.is_closed else 'Still open' }}</span>
   </div>
 </div>

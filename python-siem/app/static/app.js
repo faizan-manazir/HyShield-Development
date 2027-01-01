@@ -372,7 +372,7 @@
   function renderGeoSourceTable(nodes) {
     const body=document.querySelector('#geo-sources-body'); if(!body || !Array.isArray(nodes)) return;
     const frag=document.createDocumentFragment();
-    nodes.forEach((n)=>{
+    nodes.slice(0,50).forEach((n)=>{
       const tr=make('tr'); tr.dataset.geoRow='true'; tr.dataset.ip=n.ip||''; tr.dataset.city=n.city||''; tr.dataset.country=n.countryName||''; tr.dataset.org=n.org||''; tr.dataset.risk=n.riskLevel||'LOW'; tr.tabIndex=0;
       cell(tr,n.ip||'-','mono'); cell(tr,`${n.flag||''} ${n.city||'Unknown'}, ${n.countryName||'Unknown'}`);
       cell(tr,Number(n.lat).toFixed(6),'mono'); cell(tr,Number(n.lng).toFixed(6),'mono');
@@ -442,7 +442,9 @@
     const form = document.querySelector('form.searchbar');
     const q = form?.querySelector('[name="q"]')?.value || '';
     const category = form?.querySelector('[name="category"]')?.value || 'ALL';
-    const events = await getJSON(`/api/events?limit=500&q=${encodeURIComponent(q)}&category=${encodeURIComponent(category)}`);
+    const days = form?.querySelector('[name="days"]')?.value || '0';
+    const ip = form?.querySelector('[name="source_ip"]')?.value || '';
+    const events = await getJSON(`/api/events?limit=100&q=${encodeURIComponent(q)}&category=${encodeURIComponent(category)}&days=${encodeURIComponent(days)}&source_ip=${encodeURIComponent(ip)}`);
     const body = document.querySelector('#explorer-events-body');
     if (!body || !Array.isArray(events)) return;
     const fragment = document.createDocumentFragment();

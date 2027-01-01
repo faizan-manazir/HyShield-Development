@@ -1,0 +1,106 @@
+"""Standalone, network-free checks of the V2 workspace; run from python-siem."""
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from datetime import datetime, timezone
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+TEMP = tempfile.TemporaryDirectory()
+os.environ.update(HYSHIELD_DATA=TEMP.name, HYSHIELD_GEO="off", HYSHIELD_CTI="off")
+from app import auth, correlation, cti, db, intelligence, local_feeds
+from app.main import app
+from fastapi.testclient import TestClient
+
+
+class V2(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.context = TestClient(app)
+        cls.client = cls.context.__enter__()
+        user = auth.create_user("v2-admin", "Testing-Strong-Password!", "super_admin")
+        cls.cookie = auth.make_session(user)
+        cls.client.cookies.set(auth.COOKIE_NAME, cls.cookie)
+        cls.ip = "8.8.8.8"
+        cls.now = datetime.now(timezone.utc).isoformat()
+        conn = db.connect()
+        for i in range(52):
+            ip = cls.ip if i == 0 else f"192.0.2.{i}"
+            conn.execute("INSERT INTO sessions(session_id,src_ip,start_time,end_time,event_count,risk_level,summary) VALUES(?,?,?,?,?,?,?)",
+                         (f"v2-{i}",ip,cls.now,cls.now,5,"MEDIUM","{}"))
+        conn.execute("INSERT INTO geo_cache VALUES (?,?)", (cls.ip, json.dumps({
+            "ip":cls.ip,"countryCode":"US","countryName":"United States","flag":"US",
+            "city":"Example","lat":40,"lng":-80,"org":"Test","source":"test","asn":64500})))
+        events = [
+            {"eventid":"cowrie.command.input","input":"wget https://example.org/p?token=secret"},
+            {"eventid":"cowrie.login.failed","username":"testing","password":"secret-pass"},
+            {"eventid":"cowrie.client.version","version":"SSH-test","src_ip":cls.ip},
+        ]
+        for i,e in enumerate(events):
+            conn.execute("INSERT INTO raw_events VALUES(?,?,?,?,?)",(f"v2-event-{i}","v2-0",cls.now,e["eventid"],json.dumps(e)))
+        conn.commit()
+        conn.close()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.context.__exit__(None,None,None)
+
+    def setUp(self):
+        self.client.cookies.set(auth.COOKIE_NAME,self.cookie)
+
+    def test_routes(self):
+        for path in ["/dashboard","/countries","/countries?export=1","/actors","/actors?page=2",
+                     "/actors?country=US","/actors/8.8.8.8","/actors?export=1","/intelligence",
+                     "/analytics?tab=iocs","/analytics?tab=credentials","/analytics?tab=clients",
+                     "/analytics?tab=commands","/reports","/sensor-health",
+                     "/sessions?source_ip=8.8.8.8","/explorer?source_ip=8.8.8.8","/geomap"]:
+            with self.subTest(path=path):
+                self.assertEqual(self.client.get(path).status_code,200)
+        self.assertIn("Page 2 of 2",self.client.get("/actors?page=2").text)
+        self.assertIn("8.8.8.8",self.client.get("/actors?country=US").text)
+        self.assertNotIn("192.0.2.1</a>",self.client.get("/actors?country=US").text)
+
+    def test_watch_roles(self):
+        self.assertEqual(self.client.post("/actors/8.8.8.8/watch",data={"watch":"1"},follow_redirects=False).status_code,303)
+        self.assertIn("8.8.8.8",self.client.get("/actors?watched=1").text)
+        auditor=auth.create_user("v2-auditor","Testing-Strong-Password!","auditor")
+        self.client.cookies.set(auth.COOKIE_NAME,auth.make_session(auditor))
+        self.assertEqual(self.client.post("/actors/8.8.8.8/watch",data={"watch":"0"}).status_code,403)
+
+    def test_analytics_privacy(self):
+        data=intelligence.analytics(7)
+        self.assertTrue(any(i["value"]=="hxxps://example[.]org/p" for i in data["iocs"]))
+        self.assertNotIn("secret",str(data))
+        self.assertTrue(intelligence.csv_text(["x"],[["=1+1"]]).endswith("'=1+1\r\n"))
+        self.assertEqual(cti.public_ip("127.0.0.1"),None)
+        self.assertEqual(cti.public_ip("192.0.2.1"),None)
+
+    def test_cti_mocked(self):
+        with patch.dict(os.environ, {"HYSHIELD_CTI":"on","HYSHIELD_ABUSEIPDB_KEY":"test-key","HYSHIELD_ABUSEIPDB_DAILY_LIMIT":"1"}):
+            with patch.object(cti,"_json",return_value={"data":{"abuseConfidenceScore":91,"totalReports":3}}) as mocked:
+                self.assertEqual(cti.fetch("abuseipdb",self.ip)["score"],91)
+                self.assertEqual(mocked.call_args.args[1],"Key")
+                self.assertTrue(cti._attempt("abuseipdb",self.ip))
+                self.assertFalse(cti._attempt("abuseipdb",self.ip))
+        profile,_=cti.profiles(self.ip)
+        self.assertEqual(cti.reputation(profile[self.ip]),91)
+        self.assertEqual(len(cti.history(self.ip)),1)
+
+    def test_probe_heuristic(self):
+        events=[{"eventid":"cowrie.command.input","input":v} for v in ("uname","whoami","uptime")]
+        self.assertTrue(correlation.evaluate_session(events)["summary"]["possibleFingerprinting"])
+        self.assertFalse(correlation.evaluate_session(events[:1])["summary"]["possibleFingerprinting"])
+
+    def test_offline_feed(self):
+        f=Path(TEMP.name)/"drop.jsonl"
+        f.write_text('{"cidr":"8.8.8.0/24"}\n')
+        with patch.dict(os.environ,{"HYSHIELD_SPAMHAUS_DROP_FILE":str(f)}):
+            self.assertEqual(local_feeds.drop_match(self.ip),"8.8.8.0/24")
+            self.assertEqual(local_feeds.drop_match("1.1.1.1"),"")
+
+
+if __name__=="__main__":
+    unittest.main(verbosity=2)

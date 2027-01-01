@@ -207,6 +207,10 @@ class Ingestor(threading.Thread):
                     "DELETE FROM sessions",
                     "DELETE FROM alerts",
                     "DELETE FROM checkpoints",
+                    "DELETE FROM cti_cache",
+                    "DELETE FROM cti_history",
+                    "DELETE FROM cti_watchlist",
+                    "UPDATE cti_attempts SET ip=''",
                 ):
                     conn.execute(statement)
                 if os.path.exists(self.log_path):
