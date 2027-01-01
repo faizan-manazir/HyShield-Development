@@ -579,7 +579,7 @@ async def watch_source(request: Request, ip: str):
 @app.get("/intelligence")
 def intelligence_page(request: Request):
     return render(request, "intelligence.html", "intelligence",
-                  providers=cti.provider_status(), sources=intelligence.sources(sort="REPUTATION")[:10])
+                  providers=cti.provider_status(include_progress=True), sources=intelligence.sources(sort="REPUTATION")[:10])
 
 
 @app.get("/analytics")

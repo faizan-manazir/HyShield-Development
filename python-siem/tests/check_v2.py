@@ -5,6 +5,8 @@ import os
 from pathlib import Path
 import sys
 import tempfile
+import time
+import urllib.error
 import unittest
 from datetime import datetime, timezone
 from unittest.mock import patch
@@ -193,6 +195,50 @@ class V2(unittest.TestCase):
         profile,_=cti.profiles(self.ip)
         self.assertEqual(cti.reputation(profile[self.ip]),91)
         self.assertEqual(len(cti.history(self.ip)),1)
+
+    def test_cti_progress_and_auth_pause(self):
+        # Use a different provider from the existing AbuseIPDB quota regression test.
+        with patch.dict(os.environ, {"HYSHIELD_CTI":"on","HYSHIELD_OTX_KEY":"test-key"}):
+            now = int(time.time())
+            failure = urllib.error.HTTPError("https://example.invalid", 401, "Unauthorized", {}, None)
+            with patch.object(cti,"fetch",side_effect=failure) as mocked:
+                self.assertTrue(cti._attempt("otx",self.ip,now))
+                self.assertFalse(cti._attempt("otx",self.ip,now+5))
+                self.assertEqual(mocked.call_count,1)
+            state=next(p for p in cti.provider_status(include_progress=True) if p["id"]=="otx")
+            self.assertEqual((state["total"],state["failed"],state["pending"]), (1,1,0))
+            self.assertEqual(state["pause"], "Authentication failed")
+            profile,_=cti.profiles(self.ip)
+            self.assertEqual(cti.status_label("otx",self.ip,profile[self.ip]),"Authentication failed")
+            self.assertEqual(cti.status_label("otx","192.0.2.1",{}),"Not public")
+            self.assertEqual(cti.status_label("otx","1.1.1.1",{}),"Pending")
+            page=self.client.get("/intelligence").text
+            self.assertIn("0/1 public IPs enriched",page)
+            self.assertIn("1 failed",page)
+            # The authentication pause must expire; a new attempt succeeds with a valid key.
+            with patch.object(cti,"fetch",return_value={"pulses":0}):
+                self.assertTrue(cti._attempt("otx",self.ip,now+cti.AUTH_RETRY+1))
+            state=next(p for p in cti.provider_status(include_progress=True) if p["id"]=="otx")
+            self.assertEqual((state["enriched"],state["failed"]),(1,0))
+
+    def test_cti_pacing(self):
+        worker=cti.Worker()
+        clock=[0]
+        calls=[]
+        def wait(seconds):
+            clock[0] += seconds
+            if clock[0] >= 16:
+                worker.stop()
+        def attempt(provider,ip,now):
+            calls.append(clock[0])
+            return True
+        with patch.object(cti.time,"monotonic",side_effect=lambda: clock[0]), \
+             patch.object(cti,"enabled",side_effect=lambda p: p=="abuseipdb"), \
+             patch.object(cti,"_candidates",return_value=[self.ip]), \
+             patch.object(cti,"_attempt",side_effect=attempt), \
+             patch.object(worker.stopped,"wait",side_effect=wait):
+            worker.run()
+        self.assertEqual(calls,[0,5,10,15])
 
     def test_probe_heuristic(self):
         events=[{"eventid":"cowrie.command.input","input":v} for v in ("uname","whoami","uptime")]

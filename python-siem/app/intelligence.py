@@ -49,6 +49,7 @@ def sources(days=0, q="", country="", risk="", sort="EVENTS", watched_only=False
             continue
         r["intel"] = profiles.get(r["ip"], {})
         r["reputation"] = cti.reputation(r["intel"])
+        r["reputation_status"] = cti.status_label("abuseipdb", r["ip"], r["intel"])
         r["watched"] = r["ip"] in watched
         out.append(r)
     if sort == "RISK":
@@ -82,6 +83,7 @@ def source(ip):
         return None
     profile, watched = cti.profiles(ip)
     a.update(intel=profile.get(ip, {}), watched=ip in watched, reputation=cti.reputation(profile.get(ip, {})))
+    a["reputation_status"] = cti.status_label("abuseipdb", ip, a["intel"])
     a["sessions"] = queries.sessions(source_ip=ip, limit=50)
     a["history"] = cti.history(ip)
     a["drop_match"] = local_feeds.drop_match(ip)

@@ -9,7 +9,7 @@
 {% if notice == 'refresh' %}<p class="card pad">Refresh requested. Lookups remain subject to cooldown, enabled providers and daily quotas.</p>{% endif %}
 <div class="grid g4" style="margin-bottom:20px">
 <div class="card pad stat"><div class="label">Local behavioral risk</div><div class="num">{{ risk(a.riskLevel) }}</div></div>
-<div class="card pad stat"><div class="label">AbuseIPDB score</div><div class="num">{{ a.reputation if a.reputation is not none else 'Unknown' }}{% if a.reputation is not none %}/100{% endif %}</div></div>
+<div class="card pad stat"><div class="label">AbuseIPDB score</div><div class="num">{{ a.reputation if a.reputation is not none else a.reputation_status }}{% if a.reputation is not none %}/100{% endif %}</div></div>
 <div class="card pad stat"><div class="label">Observed sessions</div><div class="num">{{ a.sessionCount }}</div></div>
 <div class="card pad stat"><div class="label">Events</div><div class="num">{{ a.eventCount }}</div></div>
 </div>

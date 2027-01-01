@@ -22,6 +22,9 @@ TTL = 3 * 86400
 ERROR_TTL = 6 * 3600
 MIN_REFRESH = 3600
 MAX_RESPONSE = 2 * 1024 * 1024
+AUTH_RETRY = 300
+# One request in flight; successful AbuseIPDB checks can run every five seconds.
+INTERVALS = {"abuseipdb": 5, "greynoise": 30, "otx": 30, "virustotal": 30}
 
 
 def public_ip(value):
@@ -112,7 +115,9 @@ def _attempt(provider, ip, now=None):
                             (provider, now - 86400)).fetchone()[0]
         limited = conn.execute("SELECT 1 FROM cti_history WHERE provider=? AND status='rate_limited' AND checked_at>? LIMIT 1",
                                (provider, now-86400)).fetchone()
-        if used >= budget(provider) or limited:
+        auth_paused = conn.execute("SELECT 1 FROM cti_history WHERE provider=? AND status='auth_error' AND checked_at>? LIMIT 1",
+                                   (provider, now-AUTH_RETRY)).fetchone()
+        if used >= budget(provider) or limited or auth_paused:
             return False
         # Record attempt before network I/O, so even crash/errors consume the quota.
         conn.execute("INSERT INTO cti_attempts(provider, ip, checked_at) VALUES (?,?,?)", (provider, ip, now))
@@ -122,12 +127,19 @@ def _attempt(provider, ip, now=None):
     status, data, delay = "ok", {}, TTL
     try:
         data = fetch(provider, ip)
+        if provider == "abuseipdb" and data.get("score") is None:
+            status, delay = "unavailable", ERROR_TTL
     except urllib.error.HTTPError as exc:
+        # Store only the status code, never the provider response or credentials.
+        data = {"http_status": exc.code}
         if exc.code == 404:
             status = "not_found"
+        elif exc.code in (401, 403):
+            status, delay = "auth_error", AUTH_RETRY
+        elif exc.code == 429:
+            status, delay = "rate_limited", 86400
         else:
-            status = "rate_limited" if exc.code == 429 else "unavailable"
-            delay = 86400 if exc.code == 429 else ERROR_TTL
+            status, delay = "unavailable", ERROR_TTL
     except Exception:
         status, delay = "unavailable", ERROR_TTL
     conn = db.connect()
@@ -183,32 +195,45 @@ class Worker(threading.Thread):
         self.stopped.set()
 
     def run(self):
+        due = {p: 0 for p in PROVIDERS}
+        maintenance_due = 0
         while not self.stopped.is_set():
             try:
-                now = int(time.time())
                 for provider in PROVIDERS:
                     if self.stopped.is_set():
                         break
-                    if not enabled(provider):
+                    clock = time.monotonic()
+                    if clock < due[provider] or not enabled(provider):
                         continue
+                    now = int(time.time())
+                    due[provider] = clock + INTERVALS[provider]
                     for ip in _candidates(provider, now):
+                        if self.stopped.is_set():
+                            break
                         if not public_ip(ip):
                             _skip(provider, ip, now)
                             continue
-                        _attempt(provider, ip, now)
+                        # A single sequential request, with a delay even after timeouts.
+                        attempted = _attempt(provider, ip, now)
+                        due[provider] = time.monotonic() + (INTERVALS[provider] if attempted else 30)
                         break
-                # Limit maintenance to one short, indexed write per cycle.
-                conn = db.connect()
-                try:
-                    conn.execute("DELETE FROM cti_history WHERE checked_at<?", (now - 90 * 86400,))
-                    conn.execute("DELETE FROM cti_attempts WHERE checked_at<?", (now - 2 * 86400,))
-                    conn.commit()
-                finally:
-                    conn.close()
+                    else:
+                        # Nothing due: avoid scanning the session table every five seconds.
+                        due[provider] = time.monotonic() + 30
+                if not self.stopped.is_set() and time.monotonic() >= maintenance_due:
+                    now = int(time.time())
+                    conn = db.connect()
+                    try:
+                        conn.execute("DELETE FROM cti_history WHERE checked_at<?", (now - 90 * 86400,))
+                        conn.execute("DELETE FROM cti_attempts WHERE checked_at<?", (now - 2 * 86400,))
+                        conn.commit()
+                    finally:
+                        conn.close()
+                    maintenance_due = time.monotonic() + 300
             except Exception:
                 # Do not log provider response bodies, keys or request headers.
                 log.warning("CTI background cycle failed")
-            self.stopped.wait(30)
+            self.stopped.wait(1)
 
 
 def profiles(ip=None):
@@ -232,14 +257,52 @@ def reputation(profile):
     return data.get("score")
 
 
-def provider_status():
+STATUS_LABELS = {"ok": "Enriched", "not_found": "Not found", "unavailable": "Failed",
+                 "auth_error": "Authentication failed", "rate_limited": "Rate limited",
+                 "not_public": "Not public"}
+
+
+def status_label(provider, ip, profile, configured=None):
+    if not public_ip(ip):
+        return "Not public"
+    row = profile.get(provider)
+    if row:
+        return STATUS_LABELS.get(row["status"], "Unknown")
+    if configured is None:
+        configured = enabled(provider)
+    return "Pending" if configured else "Not configured"
+
+
+def provider_status(include_progress=False):
     conn = db.connect()
     try:
         now = int(time.time())
-        return [{"name": name, "id": p, "enabled": enabled(p),
-                 "used": conn.execute("SELECT COUNT(*) FROM cti_attempts WHERE provider=? AND checked_at>?",
-                                      (p, now - 86400)).fetchone()[0], "limit": budget(p)}
-                for p, (name, _, _) in PROVIDERS.items()]
+        ips = {r[0] for r in conn.execute("SELECT DISTINCT src_ip FROM sessions") if public_ip(r[0])} if include_progress else set()
+        counts = {p: {"enriched": 0, "not_found": 0, "failed": 0, "pending": len(ips)} for p in PROVIDERS}
+        for row in (conn.execute("SELECT ip,provider,status FROM cti_cache") if include_progress else ()):
+            if row["ip"] not in ips or row["provider"] not in counts:
+                continue
+            c = counts[row["provider"]]
+            if row["status"] in ("ok", "not_found", "unavailable", "auth_error", "rate_limited"):
+                c["pending"] -= 1
+                c[{"ok": "enriched", "not_found": "not_found"}.get(row["status"], "failed")] += 1
+        result = []
+        for p, (name, _, _) in PROVIDERS.items():
+            used = conn.execute("SELECT COUNT(*) FROM cti_attempts WHERE provider=? AND checked_at>?",
+                                (p, now - 86400)).fetchone()[0]
+            limit = budget(p)
+            configured = enabled(p)
+            pause = ""
+            if configured:
+                if conn.execute("SELECT 1 FROM cti_history WHERE provider=? AND status='rate_limited' AND checked_at>? LIMIT 1", (p, now-86400)).fetchone():
+                    pause = "Rate limited"
+                elif conn.execute("SELECT 1 FROM cti_history WHERE provider=? AND status='auth_error' AND checked_at>? LIMIT 1", (p, now-AUTH_RETRY)).fetchone():
+                    pause = "Authentication failed"
+                elif used >= limit:
+                    pause = "Daily budget reached"
+            result.append({"name": name, "id": p, "enabled": configured, "used": used, "limit": limit,
+                           "total": len(ips), "pause": pause, **counts[p]})
+        return result
     finally:
         conn.close()
 
