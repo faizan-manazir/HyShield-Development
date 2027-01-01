@@ -5,7 +5,7 @@
 <a class="btn" href="?{{ filter_query }}&amp;export=1">Export CSV</a></div>
 <form class="searchbar intel-filter" action="/actors" method="get">
   <input type="search" name="q" value="{{ f.q }}" placeholder="IP, country, ASN or provider">
-  <input name="country" value="{{ f.country }}" placeholder="Country code" maxlength="8" aria-label="Country code">
+  <input type="text" name="country" value="{{ f.country }}" placeholder="Country code" maxlength="8" aria-label="Country code">
   <select name="risk" aria-label="Local risk"><option value="">All risk levels</option>{% for k in ['LOW','MEDIUM','HIGH','CRITICAL'] %}<option value="{{ k }}" {{ 'selected' if f.risk == k }}>{{ k }}</option>{% endfor %}</select>
   <select name="sort" aria-label="Sort">{% for k,label in [('EVENTS','Most events'),('SESSIONS','Most sessions'),('RISK','Highest local risk'),('REPUTATION','Highest abuse score'),('LATEST','Most recent')] %}<option value="{{ k }}" {{ 'selected' if f.sort == k }}>{{ label }}</option>{% endfor %}</select>
   <select name="days" aria-label="Date range">{% for k,label in [(0,'All retained'),(1,'Last 24 hours'),(7,'Last 7 days'),(30,'Last 30 days'),(90,'Last 90 days')] %}<option value="{{ k }}" {{ 'selected' if f.days == k }}>{{ label }}</option>{% endfor %}</select>

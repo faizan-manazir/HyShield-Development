@@ -1615,3 +1615,21 @@ body[data-page="overview"] .overview-status-list b {
 .intel-break {max-width:560px;overflow-wrap:anywhere;white-space:normal}
 #dashboard-nav {overflow-y:auto;min-height:0}
 @media(max-width:720px) {.intel-filter input:not([type=checkbox]),.intel-filter select {flex:1 1 100%;min-width:0}.intel-break {max-width:230px}}
+
+/* Event Explorer: avoid stretched duplicate-sized inputs and align all controls. */
+.searchbar.explorer-filter {
+  display: grid; grid-template-columns: minmax(180px, 2fr) minmax(130px, .9fr) minmax(155px, 1fr) minmax(133px, .9fr) auto;
+  align-items: center; gap: 10px;
+}
+.explorer-filter :is(input:not([type=hidden]),select) { width: 100%; min-width: 0; min-height: 44px; }
+.explorer-filter-actions { display: flex; gap: 8px; align-items: stretch; }
+.explorer-filter-actions .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; white-space: nowrap; }
+@media (max-width: 1180px) {
+  .searchbar.explorer-filter { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .explorer-filter-actions { grid-column: 1 / -1; justify-content: flex-end; }
+}
+@media (max-width: 720px) {
+  .searchbar.explorer-filter { grid-template-columns: minmax(0, 1fr); }
+  .explorer-filter-actions { justify-content: stretch; }
+  .explorer-filter-actions .btn { flex: 1; }
+}

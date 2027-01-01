@@ -28,16 +28,16 @@
     <p class="sub">Search and filter captured telemetry by event ID, source IP, session, username, command, or ATT&amp;CK technique. Showing <span id="explorer-event-count">{{ events|length }}</span> events.</p></div>
   <a class="pill {{ 'on' if auto }}" href="/explorer?{{ filter_query }}&amp;auto={{ 0 if auto else 1 }}">Background refresh: {{ 'On' if auto else 'Off' }}</a>
 </div>
-<form class="searchbar" method="get" action="/explorer">
-  <input type="search" name="q" value="{{ q }}" placeholder="Search an IP, session ID, username, command, or T1110…" autofocus>
-  <select name="category">
+<form class="searchbar explorer-filter" method="get" action="/explorer">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search events, commands, sessions…" aria-label="Search telemetry" autofocus>
+  <select name="category" aria-label="Event category">
     {% for c in ['ALL', 'AUTH', 'CMD', 'SESS', 'INFO'] %}<option value="{{ c }}" {{ 'selected' if c == category }}>{{ c }} EVENTS</option>{% endfor %}
   </select>
-  <input name="source_ip" value="{{ source_ip }}" placeholder="Exact source IP">
+  <input type="text" name="source_ip" value="{{ source_ip }}" placeholder="Exact source IP" aria-label="Exact source IP" spellcheck="false" autocomplete="off">
   <select name="days" aria-label="Date range">{% for v,label in [(0,'All retained'),(1,'Last 24 hours'),(7,'Last 7 days'),(30,'Last 30 days'),(90,'Last 90 days')] %}<option value="{{ v }}" {{ 'selected' if days==v }}>{{ label }}</option>{% endfor %}</select>
   <input type="hidden" name="auto" value="{{ auto }}">
-  <button class="btn primary">Search</button>
-  {% if q or category != 'ALL' or days or source_ip %}<a class="btn" href="/explorer">Clear</a>{% endif %}
+  <div class="explorer-filter-actions"><button type="submit" class="btn primary">Search</button>
+  {% if q or category != 'ALL' or days or source_ip %}<a class="btn" href="/explorer">Clear</a>{% endif %}</div>
 </form>
 {{ table(events) }}
 <nav class="intel-pagination">{% if page_number>1 %}<a class="btn" href="?{{ filter_query }}&amp;page={{ page_number-1 }}">Previous</a>{% endif %}<span>Page {{ page_number }}</span>{% if has_next %}<a class="btn" href="?{{ filter_query }}&amp;page={{ page_number+1 }}">Next</a>{% endif %}</nav>
