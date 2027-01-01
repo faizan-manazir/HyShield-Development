@@ -128,6 +128,46 @@ class V2(unittest.TestCase):
             conn.commit()
             conn.close()
 
+    def test_ioc_inventory_includes_login_only_sources(self):
+        rows=intelligence.ioc_inventory(0, kind="SOURCE")
+        self.assertEqual(rows["source_count"],52)
+        self.assertTrue(all(i["type"]=="Source IP" and i["unit"]=="sessions" for i in rows["iocs"]))
+        query=intelligence.ioc_inventory(0,"8.8.8.8","SOURCE")
+        self.assertEqual(len(query["iocs"]),1)
+        self.assertEqual(query["iocs"][0]["value"],"8[.]8[.]8[.]8")
+        self.assertEqual(query["iocs"][0]["source_ip"],"8.8.8.8")
+        page=self.client.get("/analytics?tab=iocs&kind=SOURCE&q=8.8.8.8")
+        self.assertEqual(page.status_code,200)
+        self.assertIn("Observed source IPs",page.text)
+        self.assertIn("8[.]8[.]8[.]8",page.text)
+        export=self.client.get("/analytics?tab=iocs&kind=SOURCE&export=1")
+        self.assertIn("Count unit",export.text)
+        self.assertIn("sessions",export.text)
+
+    def test_ioc_artifact_stream_and_filter(self):
+        data=intelligence.ioc_inventory(0,"https://example.org/p","URL")
+        self.assertEqual(data["sampled"],1)
+        self.assertEqual(len(data["iocs"]),1)
+        self.assertEqual(data["iocs"][0]["value"],"hxxps://example[.]org/p")
+        self.assertEqual(data["iocs"][0]["unit"],"events")
+        self.assertNotIn("secret",str(data))
+        # An authentication-only window still has meaningful observed sources.
+        conn=db.connect()
+        try:
+            conn.execute("DELETE FROM raw_events WHERE id='v2-event-0'")
+            conn.commit()
+            auth_only=intelligence.ioc_inventory(0)
+            self.assertEqual(auth_only["sampled"],0)
+            self.assertEqual(auth_only["artifact_count"],0)
+            self.assertGreater(auth_only["source_count"],0)
+            self.assertIn("no command or file events", self.client.get("/analytics?tab=iocs").text)
+        finally:
+            conn.execute("INSERT INTO raw_events VALUES(?,?,?,?,?)",
+                ("v2-event-0","v2-0",self.now,"cowrie.command.input",
+                 json.dumps({"eventid":"cowrie.command.input","input":"wget https://example.org/p?token=secret"})))
+            conn.commit()
+            conn.close()
+
     def test_watch_roles(self):
         self.assertEqual(self.client.post("/actors/8.8.8.8/watch",data={"watch":"1"},follow_redirects=False).status_code,303)
         self.assertIn("8.8.8.8",self.client.get("/actors?watched=1").text)

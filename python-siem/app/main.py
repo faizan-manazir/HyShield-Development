@@ -583,18 +583,26 @@ def intelligence_page(request: Request):
 
 
 @app.get("/analytics")
-def analytics_page(request: Request, days: int = 7, tab: str = "commands", q: str = "", export: int = 0, page: int = 1):
-    days = intelligence.normalize_days(days)
+def analytics_page(request: Request, days: int | None = None, tab: str = "commands", q: str = "",
+                   export: int = 0, page: int = 1, kind: str = "ALL"):
     tab = tab if tab in ("commands","credentials","clients","iocs") else "commands"
-    data = intelligence.analytics(days)
-    data["iocs"] = [i for i in data["iocs"] if q[:200].lower() in (i["value"]+" "+i["type"]).lower()]
-    if export and tab == "iocs":
-        return _csv_download("hyshield-iocs.csv", ("Type","Observed indicator (defanged)","Occurrences","Local feed match","Evidence session"),
-                             ((i["type"],i["value"],i["count"],i["feed"],i["session"]) for i in data["iocs"]))
-    visible, page, pages, total = intelligence.paginate(data["iocs"], page)
-    data["iocs"] = visible
+    # IOC inventory defaults to all retained evidence; other analytics keep their recent window.
+    days = intelligence.normalize_days((0 if tab == "iocs" else 7) if days is None else days)
+    q = q[:200]
+    if tab == "iocs":
+        data = intelligence.ioc_inventory(days, q, kind)
+        kind = data["kind"]
+        if export:
+            return _csv_download("hyshield-iocs.csv",
+                ("Type","Observed indicator (defanged)","Evidence origin","Occurrences","Count unit","Local feed match","Evidence session"),
+                ((i["type"],i["value"],i["origin"],i["count"],i["unit"],i["feed"],i["session"]) for i in data["iocs"]))
+        visible, page, pages, total = intelligence.paginate(data["iocs"], page)
+        data["iocs"] = visible
+    else:
+        data = intelligence.analytics(days, include_iocs=False)
+        page, pages, total, kind = 1, 1, 0, "ALL"
     return render(request, "analytics.html", "analytics-"+tab, d=data, days=days, tab=tab,
-                  q=q[:200], page_number=page, pages=pages, total=total)
+                  q=q, kind=kind, ioc_types=intelligence.IOC_TYPES, page_number=page, pages=pages, total=total)
 
 
 @app.get("/reports")

@@ -89,13 +89,15 @@ def source(ip):
 
 
 def _defang(value):
-    return value.replace("https://", "hxxps://").replace("http://", "hxxp://").replace(".", "[.]")
+    value = re.sub(r"^https://", "hxxps://", value, flags=re.I)
+    value = re.sub(r"^http://", "hxxp://", value, flags=re.I)
+    return value.replace(".", "[.]")
 
 
 def indicators(event):
     """Extract candidates from captured commands/file events. Never resolve, fetch, or execute them."""
     kind = event.get("eventid")
-    if kind not in ("cowrie.command.input", "cowrie.session.file_download", "cowrie.session.file_upload"):
+    if kind not in ("cowrie.command.input", "cowrie.session.file_download", "cowrie.session.file_download.failed", "cowrie.session.file_upload"):
         return set()
     text = str(event.get("input") if kind == "cowrie.command.input" else event.get("url") or "")[:8192]
     out = set()
@@ -124,7 +126,7 @@ def indicators(event):
     return set(sorted(out)[:10])
 
 
-def analytics(days=7):
+def analytics(days=7, include_iocs=True):
     since = cutoff(normalize_days(days))
     predicates = ["eventid IN ('cowrie.command.input','cowrie.login.failed','cowrie.login.success','cowrie.client.version','cowrie.client.kex','cowrie.session.file_download','cowrie.session.file_upload')"]
     args = []
@@ -160,10 +162,11 @@ def analytics(days=7):
                 clients[client] += 1
                 if e.get("src_ip"):
                     sources_by_client[client].add(str(e["src_ip"])[:64])
-        for key in indicators(e):
-            iocs[key] += 1
-            evidence.setdefault(key, r["session_id"])
-    feed = local_feeds.indicator_matches()
+        if include_iocs:
+            for key in indicators(e):
+                iocs[key] += 1
+                evidence.setdefault(key, r["session_id"])
+    feed = local_feeds.indicator_matches() if include_iocs else {}
     return {"commands": commands.most_common(50), "usernames": usernames.most_common(50),
             "clients": [(client, count, len(sources_by_client[client])) for client, count in clients.most_common(50)],
             "iocs": [{"type": t, "value": value, "count": n, "session": evidence[(t, value)], "feed": feed.get((t, value))}
@@ -171,6 +174,87 @@ def analytics(days=7):
             "sampled": min(len(rows), MAX_ANALYTICS_EVENTS), "truncated": len(rows)>MAX_ANALYTICS_EVENTS,
             "failed": failed, "success": success}
 
+
+IOC_TYPES = {
+    "ALL": "All candidates", "SOURCE": "Observed source IPs", "ARTIFACT": "Command / file indicators",
+    "IP": "Referenced IP addresses", "Domain": "Domains", "URL": "URLs", "SHA-256": "File hashes",
+}
+
+
+def ioc_inventory(days=0, q="", kind="ALL"):
+    """Two independent evidence streams: all source sessions and bounded command/file events.
+
+    An SSH login attempt identifies an observed source, but may not expose any malware
+    artifact. Keep the evidence type and occurrence unit explicit; never imply maliciousness.
+    """
+    days = normalize_days(days)
+    kind = kind if kind in IOC_TYPES else "ALL"
+    since = cutoff(days)
+    source_args = [since] if since else []
+    source_where = " WHERE src_ip IS NOT NULL AND src_ip<>''"
+    if since:
+        source_where += " AND start_time>=?"
+    source_rows = queries._rows("""
+        SELECT src_ip, COUNT(*) AS sessions, MAX(start_time) AS last_seen,
+               MAX(session_id) AS evidence_session
+        FROM sessions""" + source_where + " GROUP BY src_ip ORDER BY sessions DESC, src_ip", source_args)
+    feed = local_feeds.indicator_matches()
+    sources = []
+    for row in source_rows:
+        raw = row["src_ip"]
+        try:
+            addr = ipaddress.ip_address(raw)
+        except (ValueError, TypeError):
+            continue
+        value = _defang(addr.compressed)
+        sources.append({"type": "Source IP", "origin": "Observed SSH source", "value": value,
+                        "count": row["sessions"], "unit": "sessions", "session": row["evidence_session"],
+                        "source_ip": raw, "feed": feed.get(("IP", value))})
+    # Search commands/file events separately, so frequent failed logins cannot crowd
+    # artifact-bearing events out of the 10,000-event scan.
+    event_where = """eventid IN ('cowrie.command.input','cowrie.session.file_download',
+                      'cowrie.session.file_download.failed','cowrie.session.file_upload') AND json_valid(payload)"""
+    event_args = []
+    if since:
+        event_where += " AND timestamp>=?"
+        event_args.append(since)
+    event_args.append(MAX_ANALYTICS_EVENTS+1)
+    rows = queries._rows("""
+        SELECT substr(json_extract(payload,'$.input'),1,4096) AS input,
+               substr(json_extract(payload,'$.url'),1,4096) AS url,
+               substr(json_extract(payload,'$.shasum'),1,200) AS shasum,
+               substr(json_extract(payload,'$.sha256'),1,200) AS sha256,
+               session_id,eventid
+        FROM raw_events WHERE """ + event_where + " ORDER BY timestamp DESC,id LIMIT ?", event_args)
+    counts, evidence = Counter(), {}
+    for row in rows[:MAX_ANALYTICS_EVENTS]:
+        for item in indicators(dict(row)):
+            counts[item] += 1
+            evidence.setdefault(item, row["session_id"])
+    needle = q.strip().lower()[:200].replace("[.]", ".").replace("hxxps://", "https://").replace("hxxp://", "http://")
+    def matches(item):
+        value = (item["value"]+" "+item["type"]+" "+item["origin"]).lower()
+        value = value.replace("[.]", ".").replace("hxxps://", "https://").replace("hxxp://", "http://")
+        return needle in value
+    artifacts = []
+    # Search/filter before display cap to keep less-common candidates discoverable.
+    for (t, v), n in counts.most_common():
+        if kind not in ("ALL", "ARTIFACT", t):
+            continue
+        item = {"type": t, "origin": "Command / file event", "value": v, "count": n,
+                "unit": "events", "session": evidence[(t, v)], "source_ip": None,
+                "feed": feed.get((t, v))}
+        if matches(item):
+            artifacts.append(item)
+    artifact_matches = len(artifacts)
+    artifacts = artifacts[:250]
+    visible_sources = [s for s in sources if kind in ("ALL", "SOURCE") and matches(s)]
+    # Show command/file evidence first, followed by observed source addresses.
+    return {"iocs": artifacts + visible_sources, "source_count": len(sources),
+            "artifact_count": len(counts), "artifact_matches": artifact_matches,
+            "artifact_display_capped": artifact_matches > 250,
+            "sampled": min(len(rows),MAX_ANALYTICS_EVENTS), "truncated": len(rows)>MAX_ANALYTICS_EVENTS,
+            "kind": kind}
 
 def csv_text(headers, rows):
     def safe_cell(value):
